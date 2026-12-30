@@ -112,7 +112,7 @@ priv fn jwt_secret() -> Vec<u8> needs { std.sys.Env, std.sys.Random } fails { Ap
     }
 }
 
-priv fn sign_token(user_id: i64, email: str) -> str needs { crypto.Crypto, std.sys.Env, std.sys.Random, std.sys.Clock } fails { ApiErr } {
+priv fn sign_token(user_id: i64) -> str needs { crypto.Crypto, std.sys.Env, std.sys.Random, std.sys.Clock } fails { ApiErr } {
     let secret: Vec<u8> = jwt_secret()?
     let sk_r = try { jwt.SigningKey.hs256(secret)? } catch { _ => fail ApiErr.Internal }
     let now: i64 = std.time.wall_ns() / 1000000000i64
@@ -123,7 +123,6 @@ priv fn sign_token(user_id: i64, email: str) -> str needs { crypto.Crypto, std.s
         exp: .Some(now + 3600i64),
         iat: .Some(now),
     }
-    let _ = email
     let r = try { jwt.sign(jwt.Header.new(.HS256), claims, sk_r)? } catch { _ => fail ApiErr.Internal }
     r
 }
@@ -220,7 +219,7 @@ layer Auth.Live: Auth needs { sql.Db, crypto.Crypto, std.sys.Random, std.sys.Env
         if !verify_password(req.password, user.pass_hash) {
             fail ApiErr.InvalidCredentials
         }
-        let token: str = sign_token(user.id, user.email)?
+        let token: str = sign_token(user.id)?
         TokenResp { token, token_type: "Bearer" }
     }
 

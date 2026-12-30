@@ -1,0 +1,22 @@
+namespace rest_api
+
+test "openapi contract lists product routes" {
+    let doc: str = Products.Http.contract().openapi()
+    assert doc.contains("/api/products")
+    assert doc.contains("/api/products/{id}")
+}
+
+test "product CRUD round trip" {
+    provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory, Products.Live, Products.Http.App, http.Call.Loopback } {
+        sql.exec_script("CREATE TABLE products(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL)")?
+        let api = Products.Http.Client { base: "http://local" }
+        let made = api.create(ProductDraft { name: "kopi", price: 15000, stock: 10 })?
+        assert made.id == 1i64
+        assert api.get(made.id)?.name == "kopi"
+        let upd = api.update(made.id, ProductDraft { name: "teh", price: 8000, stock: 5 })?
+        assert upd.name == "teh"
+        assert api.list()?.len() == 1u64
+        api.remove(made.id)?
+        assert api.list()?.len() == 0u64
+    }
+}

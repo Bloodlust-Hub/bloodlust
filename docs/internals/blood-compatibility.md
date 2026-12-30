@@ -4,7 +4,7 @@ Pasangan versi yang teruji dicatat di sini setiap rilis (Bab 37 dokumen
 arsitektur). Baris baru hanya ditambah setelah `blood check`,
 `blood test`, dan `blood lint` hijau pada toolchain tersebut.
 
-| Bloodlust | Blood | Catatan |
+| Hemorva | Blood | Catatan |
 |---|---|---|
 | `0.0.1` | `0.0.28` | Fondasi: http derive, sqlite, jwt/crypto (unaudited) |
 

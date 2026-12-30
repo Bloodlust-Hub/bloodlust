@@ -1,8 +1,8 @@
-# Bloodlust
+# Hemorva
 
 ## Technical Architecture & Engineering Specification
 
-**Repository:** `Bloodlust-Hub/Bloodlust`\
+**Repository:** `Hemorva-HQ/hemorva`\
 **Lokasi kerja lokal:** folder `bloodlust/`\
 **Project type:** Native backend framework for the Blood programming
 language\
@@ -19,7 +19,7 @@ Dokumen ini mengonsolidasikan visi, keputusan arsitektur, rancangan
 package, public API, runtime model, internal contracts, roadmap, serta
 risiko teknis Bloodlust menjadi satu spesifikasi kerja.
 
-Bloodlust dirancang sebagai **minimalist HTTP framework dengan Fluent
+Hemorva dirancang sebagai **minimalist HTTP framework dengan Fluent
 API dan fondasi modular untuk backend application development**.
 Framework ini memanfaatkan kemampuan native Blood, bukan menggantikan
 standard library atau membangun ulang primitive yang sudah disediakan
@@ -72,6 +72,8 @@ Catatan baseline:
 
 ------------------------------------------------------------------------
 
+**Catatan rename (2026-12-31):** Produk yang sebelumnya disebut Bloodlust/Bloodlust-Hub di dokumen ini telah diganti namanya menjadi Hemorva (org `Hemorva-HQ`, repo `hemorva`, package `hemorva`). Domain utama yang direncanakan adalah `hemorva.com` (pembelian ditunda sampai dana tersedia). Rujukan `Bloodlust` yang tersisa di badan dokumen adalah catatan sejarah revisi v0.0.1.
+
 ## Status konvensi
 
 Istilah berikut digunakan sepanjang dokumen:
@@ -93,7 +95,7 @@ Istilah berikut digunakan sepanjang dokumen:
 
 ## 1.1 Visi
 
-Bloodlust adalah framework backend native untuk Blood yang menawarkan
+Hemorva adalah framework backend native untuk Blood yang menawarkan
 pengalaman pengembangan HTTP API sederhana, tetapi tetap menyediakan
 jalur evolusi menuju aplikasi backend yang lebih kompleks.
 
@@ -481,8 +483,8 @@ menjaga agar detail package Blood tidak menyebar ke seluruh codebase.
 
 ``` text
 Organization: Bloodlust-Hub
-Repository:   Bloodlust (https://github.com/Bloodlust-Hub/bloodlust)
-Lokasi kerja lokal: folder bloodlust/
+Repository:   Bloodlust (https://github.com/Hemorva-HQ/hemorva)
+Lokasi kerja lokal: folder hemorva/
 Model: satu repo workspace Blood, mulai dari satu package,
        pecah belakangan bila pertumbuhan menuntut (keputusan 2026-12-31)
 ```
@@ -490,7 +492,7 @@ Model: satu repo workspace Blood, mulai dari satu package,
 Nama produk adalah **Bloodlust**. Nama organisasi/repository tetap
 mengikuti pilihan `Bloodlust-Hub` sampai diputuskan berbeda.
 
-Repo remote `Bloodlust-Hub/bloodlust` adalah rumah permanen
+Repo remote `Hemorva-HQ/hemorva` adalah rumah permanen
 framework. Pengembangan lokal dilakukan di folder `bloodlust/`
 yang nantinya di-push ke repo tersebut. Eksperimen Phase 0
 (`examples/rest-api/`, `examples/authentication/` di workspace root) adalah kandidat
@@ -2998,7 +3000,7 @@ The following decisions summarize the current direction.
   Advanced generation                 Compile-time API contract as later
                                       milestone
 
-  Repository                          `Bloodlust-Hub/bloodlust`
+  Repository                          `Hemorva-HQ/hemorva`
                                       (lokal: `bloodlust/`)
 
   Versioning                          `0.0.x` fondasi -> `0.1.0` rilis
@@ -3231,7 +3233,7 @@ Dua tahap, mengikuti prinsip pecah-belakangan Bab 5:
     urutan 38.3 di atas template folder. Cukup untuk membuktikan
     alur.
 -   **Tahap 2 (setelah `0.1.0`):** repo terpisah
-    `Bloodlust-Hub/bloodlust-cli` (nama terkunci, Bab 39) berisi
+    `Hemorva-HQ/hemorva-cli` (nama terkunci, Bab 39) berisi
     program Blood (atau
     binary terkompilasi dari program tersebut) dengan perintah
     `bloodlust create`. Repo CLI mengimpor template dari
@@ -3239,7 +3241,7 @@ Dua tahap, mengikuti prinsip pecah-belakangan Bab 5:
     bebas. Pengguna lalu dapat menjalankan misalnya:
 
     ``` sh
-    blood pkg add github:Bloodlust-Hub/bloodlust-cli@v0.1.0
+    blood pkg add github:Hemorva-HQ/hemorva-cli@v0.1.0
     blood run bloodlust.create -- my-api --template rest-api
     ```
 

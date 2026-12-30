@@ -1,4 +1,4 @@
-namespace bloodlust
+namespace hemorva
 
 @derive(std.Json, Eq, Show)
 pub struct Note {
@@ -65,7 +65,7 @@ layer Notes.Memory: Notes {
 }
 
 priv fn scalar_html() -> str {
-    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Bloodlust API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
+    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Hemorva API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
 }
 
 layer DocsApp: http.App needs { http.App } {

@@ -20,15 +20,15 @@ jobs:
       - name: Lint
         run: blood lint
       - name: Build check
-        working-directory: packages/bloodlust
-        run: blood build -o /tmp/bloodlust-bin
+        working-directory: packages/hemorva
+        run: blood build -o /tmp/hemorva-bin
 
   website:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: Bloodlust-Hub/website
+          repository: Hemorva-HQ/hemorva-website
       - uses: oven-sh/setup-bun@v2
       - name: Build website
         run: |

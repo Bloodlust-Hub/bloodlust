@@ -1,4 +1,4 @@
-# Bloodlust (Bahasa Indonesia)
+# Hemorva (Bahasa Indonesia)
 
 Versi bahasa Inggris ada di [`README.md`](README.md). File ini dipertahankan sebagai terjemahan.
 
@@ -16,7 +16,7 @@ jangan pakai untuk produksi.
 ```sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version
-cd bloodlust
+cd hemorva
 blood test
 blood run
 ```
@@ -27,7 +27,7 @@ Server contoh mendengarkan di `127.0.0.1:8080`. Buka
 
 ## Struktur repo
 
-- `packages/bloodlust` — package utama framework.
+- `packages/hemorva` — package utama framework.
 - `examples/` — contoh yang ikut ter-check di CI.
 - `docs/architecture/` — dokumen arsitektur (`technical-architecture.md`).
 - `docs/internals/` — catatan kompatibilitas.

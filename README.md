@@ -1,6 +1,6 @@
-# Bloodlust
+# Hemorva
 
-A minimalist HTTP framework for Blood. Endpoints are declared as
+Hemorva is a minimalist HTTP framework for Blood. Endpoints are declared as
 `@derive(http.Api)` services, behavior lives in layers, and composition
 happens in `provide` blocks. The server runs through `http.serve` from the
 upstream `http` package.
@@ -13,8 +13,8 @@ pre-alpha; do not use them in production.
 
 ```sh
 blood --version
-git clone https://github.com/Bloodlust-Hub/bloodlust.git
-cd bloodlust
+git clone https://github.com/Hemorva-HQ/hemorva.git
+cd hemorva
 blood test
 blood run
 ```
@@ -25,7 +25,7 @@ The example server listens on `127.0.0.1:8080`. Open
 
 ## Repository layout
 
-- `packages/bloodlust` — the main framework package.
+- `packages/hemorva` — the main framework package.
 - `examples/` — examples checked in CI.
 - `docs/architecture/` — architecture document (`technical-architecture.md`).
 - `docs/internals/` — compatibility notes.

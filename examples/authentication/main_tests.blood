@@ -35,3 +35,34 @@ test "auth register login me round trip" {
         assert badtok.status == 401u16
     }
 }
+
+test "auth validation and unknown user errors" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, std.sys.SystemEnv, crypto.Unaudited, sql.sqlite.Memory, Auth.Live, Auth.Http.App, http.Exchange.FromApp } {
+        let _ = sql.migrate(schema_migrations())?
+        let srv: http.TestServer = http.TestServer.new()?
+        let short_pw = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "ada@example.com", password: "short" }))
+        assert short_pw.status == 422u16
+        let empty_email = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "", password: "secret123" }))
+        assert empty_email.status == 422u16
+        let unknown = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ghost@example.com", password: "secret123" }))
+        assert unknown.status == 401u16
+        let reg = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "ada@example.com", password: "secret123" }))
+        assert reg.status == 201u16
+        let login = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ada@example.com", password: "secret123" }))
+        assert login.status == 200u16
+    }
+}
+
+test "schema migration applies once for users" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, std.sys.SystemEnv, crypto.Unaudited, sql.sqlite.Memory, Auth.Live, Auth.Http.App, http.Exchange.FromApp } {
+        let applied1: u64 = sql.migrate(schema_migrations())?
+        assert applied1 == 1u64
+        let srv: http.TestServer = http.TestServer.new()?
+        let reg = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "ada@example.com", password: "secret123" }))
+        assert reg.status == 201u16
+        let applied2: u64 = sql.migrate(schema_migrations())?
+        assert applied2 == 0u64
+        let login = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ada@example.com", password: "secret123" }))
+        assert login.status == 200u16
+    }
+}

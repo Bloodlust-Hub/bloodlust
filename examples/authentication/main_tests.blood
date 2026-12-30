@@ -1,0 +1,37 @@
+namespace authentication
+
+test "openapi contract lists auth routes" {
+    let doc: str = Auth.Http.contract().openapi()
+    assert doc.contains("/auth/register")
+    assert doc.contains("/auth/login")
+    assert doc.contains("/auth/me")
+}
+
+test "auth register login me round trip" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, std.sys.SystemEnv, crypto.Unaudited, sql.sqlite.Memory, Auth.Live, Auth.Http.App, http.Exchange.FromApp } {
+        sql.exec_script("CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL)")?
+        let srv: http.TestServer = http.TestServer.new()?
+        let reg = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "Ada@Example.com", password: "secret123" }))
+        assert reg.status == 201u16
+        let me0: MeResp = reg.json<MeResp>()?
+        assert me0.email == "ada@example.com"
+        let dup = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "ada@example.com", password: "secret123" }))
+        assert dup.status == 409u16
+        let bad_login = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ada@example.com", password: "wrong-password" }))
+        assert bad_login.status == 401u16
+        let login = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ADA@example.com", password: "secret123" }))
+        assert login.status == 200u16
+        let tok: TokenResp = login.json<TokenResp>()?
+        assert tok.token_type == "Bearer"
+        assert !tok.token.is_empty()
+        let nohdr = srv.call(http.TestReq.get("/auth/me"))
+        assert nohdr.status == 401u16
+        let me = srv.call(http.TestReq.get("/auth/me").header("Authorization", "Bearer ${tok.token}"))
+        assert me.status == 200u16
+        let me_body: MeResp = me.json<MeResp>()?
+        assert me_body.id == me0.id
+        assert me_body.email == "ada@example.com"
+        let badtok = srv.call(http.TestReq.get("/auth/me").header("Authorization", "Bearer not-a-real-token"))
+        assert badtok.status == 401u16
+    }
+}

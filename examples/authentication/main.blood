@@ -244,7 +244,7 @@ layer Auth.Live: Auth needs { sql.Db, crypto.Crypto, std.sys.Random, std.sys.Env
 }
 
 priv fn scalar_html() -> str {
-    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>simple-auth API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
+    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Hemorva Auth API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
 }
 
 layer DocsApp: http.App needs { http.App } {
@@ -265,8 +265,9 @@ layer DocsApp: http.App needs { http.App } {
 
 pub fn main() fails { std.sys.IoError, http.RouteConflict, sql.Error } {
     provide { std.sys.Host } {
-        let db_path: str = std.sys.Env.var("DB_PATH") ?? "simple_auth.db"
-        provide { crypto.Unaudited, sql.sqlite.Open(db_path, .{}), Auth.Live, Auth.Http.App, DocsApp } {
+        let db_path: str = std.sys.Env.var("DB_PATH") ?? "auth.db"
+        // Two WAL readers; contention surfaces as sql.Error.Busy after busy_ms, never as a hang.
+        provide { crypto.Unaudited, sql.sqlite.Open(db_path, .{ readers: 2, busy_ms: 5_000 }), Auth.Live, Auth.Http.App, DocsApp } {
             sql.exec_script("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL)")?
             std.sys.Stdio.eprintln("listening on http://127.0.0.1:8081/docs")
             http.serve(8081u16)?

@@ -9,7 +9,7 @@ test "openapi contract lists auth routes" {
 
 test "auth register login me round trip" {
     provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, std.sys.SystemEnv, crypto.Unaudited, sql.sqlite.Memory, Auth.Live, Auth.Http.App, http.Exchange.FromApp } {
-        sql.exec_script("CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL)")?
+        let _ = sql.migrate(schema_migrations())?
         let srv: http.TestServer = http.TestServer.new()?
         let reg = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "Ada@Example.com", password: "secret123" }))
         assert reg.status == 201u16

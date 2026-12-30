@@ -83,16 +83,16 @@ priv fn verify_password(password: str, stored: str) -> bool needs { crypto.Crypt
     let hash_hex: str = parts.get_cloned(1u64) ?? ""
     let salt: Vec<u8> = Vec.filled(16u64, 0u8)
     let got: Vec<u8> = Vec.filled(32u64, 0u8)
-    let ok1 = try { std.enc.hex_decode(salt_hex, mut salt)?; true } catch { _ => false }
+    let ok1 = try { std.enc.hex_decode(salt_hex, mut salt)?; true } catch { std.Malformed { .. } => false }
     if !ok1 {
         return false
     }
-    let ok2 = try { std.enc.hex_decode(hash_hex, mut got)?; true } catch { _ => false }
+    let ok2 = try { std.enc.hex_decode(hash_hex, mut got)?; true } catch { std.Malformed { .. } => false }
     if !ok2 {
         return false
     }
     let pw: Vec<u8> = std.bytes.of_str(password)
-    let cand_r = try { crypto.argon2.hash(pw, salt, argon_params(), 32u64)? } catch { _ => return false }
+    let cand_r = try { crypto.argon2.hash(pw, salt, argon_params(), 32u64)? } catch { crypto.Error.InvalidParams => return false, crypto.Error.InvalidOutputLength => return false, crypto.Error.InputTooLong => return false, crypto.Error.Unsupported => return false, crypto.Error.Backend => return false, crypto.Error.AuthFailed => return false, crypto.Error.InvalidKeyLength => return false, crypto.Error.InvalidNonceLength => return false, crypto.Error.InvalidSignatureLength => return false }
     std.crypto.ct_eq(cand_r, got)
 }
 

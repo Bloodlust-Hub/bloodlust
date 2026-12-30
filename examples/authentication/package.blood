@@ -1,6 +1,6 @@
 Package {
     name: "authentication"
-    version: "0.1.0"
+    version: "0.0.3"
     entry: "authentication.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }

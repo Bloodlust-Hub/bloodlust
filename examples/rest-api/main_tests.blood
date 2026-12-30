@@ -20,3 +20,17 @@ test "product CRUD round trip" {
         assert api.list()?.len() == 0u64
     }
 }
+
+test "schema migration applies once and CRUD works on migrated schema" {
+    provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory, Products.Live, Products.Http.App, http.Call.Loopback } {
+        let applied1: u64 = sql.migrate(schema_migrations())?
+        assert applied1 == 1u64
+        let api = Products.Http.Client { base: "http://local" }
+        let made = api.create(ProductDraft { name: "kopi", price: 15000, stock: 10 })?
+        assert made.id == 1i64
+        assert api.get(made.id)?.name == "kopi"
+        let applied2: u64 = sql.migrate(schema_migrations())?
+        assert applied2 == 0u64
+        assert api.list()?.len() == 1u64
+    }
+}

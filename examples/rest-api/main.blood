@@ -137,6 +137,10 @@ layer Products.Live: Products needs { sql.Db } {
     }
 }
 
+priv fn schema_migrations() -> Vec<sql.Migration> {
+    [sql.Migration { version: 1, name: "create_products", up: "CREATE TABLE products(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL)" }]
+}
+
 priv fn scalar_html() -> str {
     "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Hemorva REST API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
 }
@@ -162,7 +166,7 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict, sql.Error } {
         let db_path: str = std.sys.Env.var("DB_PATH") ?? "data.db"
         // Two WAL readers; contention surfaces as sql.Error.Busy after busy_ms, never as a hang.
         provide { sql.sqlite.Open(db_path, .{ readers: 2, busy_ms: 5_000 }), Products.Live, Products.Http.App, DocsApp } {
-            sql.exec_script("CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL)")?
+            let _ = sql.migrate(schema_migrations())?
             std.sys.Stdio.eprintln("listening on http://127.0.0.1:8080/docs")
             http.serve(8080u16)?
         }

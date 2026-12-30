@@ -1,5 +1,8 @@
 Package {
     name: "bloodlust"
-    version: "0.1.0"
+    version: "0.0.1"
     entry: "bloodlust.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
 }

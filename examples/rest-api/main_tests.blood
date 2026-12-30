@@ -34,3 +34,20 @@ test "schema migration applies once and CRUD works on migrated schema" {
         assert api.list()?.len() == 1u64
     }
 }
+
+test "product errors map to 404 and 422" {
+    provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory, Products.Live, Products.Http.App, http.Exchange.FromApp } {
+        let _ = sql.migrate(schema_migrations())?
+        let srv: http.TestServer = http.TestServer.new()?
+        let missing = srv.call(http.TestReq.get("/api/products/999"))
+        assert missing.status == 404u16
+        let invalid = srv.call(http.TestReq.post("/api/products").json(ProductDraft { name: "", price: 100, stock: 1 }))
+        assert invalid.status == 422u16
+        let made = srv.call(http.TestReq.post("/api/products").json(ProductDraft { name: "kopi", price: 15000, stock: 10 }))
+        assert made.status == 201u16
+        let gone = srv.call(http.TestReq.delete("/api/products/1"))
+        assert gone.status == 204u16
+        let after = srv.call(http.TestReq.get("/api/products/1"))
+        assert after.status == 404u16
+    }
+}

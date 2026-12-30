@@ -6,6 +6,24 @@ dokumen arsitektur).
 
 ## [Unreleased]
 
+## [0.0.3] - Auth dasar
+
+- Contoh `examples/authentication` dipromosikan menjadi rilis fondasi ketiga:
+  register/login/me di SQLite, password sebagai hash Argon2id dengan salt
+  acak, token JWT HS256 berumur satu jam.
+- Perbaikan CI pewaris: job website menunjuk repo yang benar, dan tiga
+  `catch` di `verify_password` ditulis ulang dengan error yang dinamai
+  agar `blood lint` bersih. Perilaku login tidak berubah.
+- Tabel `users` dibuat lewat `sql.migrate` versi 1; pool dinyatakan
+  eksplisit (`readers: 2`, `busy_ms: 5_000`).
+- Issuer/audience JWT diganti dari `simple-auth` menjadi `hemorva`.
+  Token yang diterbitkan sebelum perubahan ini tidak lagi diterima;
+  login ulang menerbitkan token baru.
+- Hack offset waktu pada penandatanganan token dihapus. Waktu token
+  sekarang mengikuti `wall_ns` apa adanya.
+
+Pasangan teruji: Hemorva `0.0.3` <-> Blood `0.0.28`.
+
 ## [0.0.2] - REST CRUD + SQLite
 
 - Contoh `examples/rest-api` dipromosikan menjadi rilis fondasi kedua:

@@ -8,6 +8,7 @@ arsitektur). Baris baru hanya ditambah setelah `blood check`,
 |---|---|---|
 | `0.0.1` | `0.0.28` | Fondasi: http derive, sqlite, jwt/crypto (unaudited) |
 | `0.0.2` | `0.0.28` | REST CRUD + SQLite: `sql.migrate`, pool eksplisit, test lifecycle |
+| `0.0.3` | `0.0.28` | Auth dasar: JWT HS256 (`iss`/`aud` = hemorva), Argon2id, migrasi users |
 
 Yang belum terverifikasi pada pasangan ini: query params di fasad,
 CORS wrapper, graceful shutdown via signals, fluent builder, schema

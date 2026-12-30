@@ -1,41 +1,44 @@
 # Bloodlust
 
-Framework HTTP minimalist untuk Blood. Endpoint ditulis sebagai service
-`@derive(http.Api)`, perilakunya sebagai `layer`, dan komposisinya lewat
-blok `provide`. Server dijalankan dengan `http.serve` dari package `http`
-upstream.
+A minimalist HTTP framework for Blood. Endpoints are declared as
+`@derive(http.Api)` services, behavior lives in layers, and composition
+happens in `provide` blocks. The server runs through `http.serve` from the
+upstream `http` package.
 
-Status: `0.0.1` (fondasi). Blood yang dipin: `0.0.28` (`toolchain` di
-`workspace.blood`). Crypto dan TLS di Blood masih unaudited pre-alpha;
-jangan pakai untuk produksi.
+Status: `0.0.1` (foundation). Pinned Blood version: `0.0.28` (`toolchain`
+in `workspace.blood`). Blood's crypto and TLS are still unaudited
+pre-alpha; do not use them in production.
 
 ## Quickstart
 
 ```sh
-export PATH="$HOME/.blood/bin:$PATH"
 blood --version
+git clone https://github.com/Bloodlust-Hub/bloodlust.git
 cd bloodlust
 blood test
 blood run
 ```
 
-Server contoh mendengarkan di `127.0.0.1:8080`. Buka
-`http://127.0.0.1:8080/docs` untuk docs interaktif (Scalar), dan
-`http://127.0.0.1:8080/openapi.json` untuk spesifikasinya.
+The example server listens on `127.0.0.1:8080`. Open
+`http://127.0.0.1:8080/docs` for the interactive docs (Scalar) and
+`http://127.0.0.1:8080/openapi.json` for the spec.
 
-## Struktur repo
+## Repository layout
 
-- `packages/bloodlust` — package utama framework.
-- `examples/` — contoh yang ikut ter-check di CI.
-- `docs/architecture/` — dokumen arsitektur (`technical-architecture.md`).
-- `docs/internals/` — catatan kompatibilitas.
+- `packages/bloodlust` — the main framework package.
+- `examples/` — examples checked in CI.
+- `docs/architecture/` — architecture document (`technical-architecture.md`).
+- `docs/internals/` — compatibility notes.
 
-## Dokumentasi
+## Documentation
 
-Rancangan lengkap, milestone versi, dan kebijakan kompatibilitas ada di
+The full design, version milestones, and compatibility policy live in
 [`docs/architecture/technical-architecture.md`](docs/architecture/technical-architecture.md).
-Versi `1.0.0` hanya akan dirilis setelah Blood sendiri mencapai v1 stabil.
+Version `1.0.0` will only be released after Blood itself reaches a stable
+v1.
 
-## Lisensi
+Indonesian version: [`README.id.md`](README.id.md).
 
-MIT. Lihat [`LICENSE`](LICENSE).
+## License
+
+MIT. See [`LICENSE`](LICENSE).

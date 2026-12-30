@@ -1,0 +1,311 @@
+namespace authentication
+
+@derive(std.Json, sql.Row, Eq, Show)
+pub struct UserRow {
+    pub id: i64,
+    pub email: str,
+    pub pass_hash: str,
+}
+
+@derive(std.Json)
+pub struct RegisterReq {
+    pub email: str,
+    pub password: str,
+}
+
+@derive(std.Json)
+pub struct LoginReq {
+    pub email: str,
+    pub password: str,
+}
+
+@derive(std.Json)
+pub struct TokenResp {
+    pub token: str,
+    pub token_type: str,
+}
+
+@derive(std.Json)
+pub struct MeResp {
+    pub id: i64,
+    pub email: str,
+}
+
+@derive(Copy)
+pub enum ApiErr {
+    Conflict,
+    InvalidCredentials,
+    Unauthorized,
+    Validation,
+    Internal,
+}
+
+impl http.Status for ApiErr {
+    fn status(e: Self) -> u16 {
+        match e {
+            ApiErr.Conflict => 409u16,
+            ApiErr.InvalidCredentials => 401u16,
+            ApiErr.Unauthorized => 401u16,
+            ApiErr.Validation => 422u16,
+            ApiErr.Internal => 500u16,
+        }
+    }
+}
+
+priv fn map_sql(e: sql.Error) -> ApiErr {
+    match e {
+        sql.Error.NotFound => ApiErr.InvalidCredentials,
+        sql.Error.UniqueViolation => ApiErr.Conflict,
+        sql.Error.Constraint => ApiErr.Conflict,
+        _ => ApiErr.Internal,
+    }
+}
+
+priv fn argon_params() -> crypto.argon2.Params {
+    crypto.argon2.Params { mem_kib: 4096, iterations: 1, parallelism: 1 }
+}
+
+priv fn hash_password(password: str) -> str needs { crypto.Crypto, std.sys.Random } fails { ApiErr } {
+    let salt_r = try { std.sys.Random.bytes(16u64)? } catch { _ => fail ApiErr.Internal }
+    let pw: Vec<u8> = std.bytes.of_str(password)
+    let hashed_r = try { crypto.argon2.hash(pw, salt_r, argon_params(), 32u64)? } catch { _ => fail ApiErr.Internal }
+    let salt_hex: str = std.enc.hex_str(salt_r)
+    let hash_hex: str = std.enc.hex_str(hashed_r)
+    "$salt_hex:$hash_hex"
+}
+
+priv fn verify_password(password: str, stored: str) -> bool needs { crypto.Crypto } {
+    let parts: Vec<str> = stored.split(":")
+    if parts.len() != 2u64 {
+        return false
+    }
+    let salt_hex: str = parts.get_cloned(0u64) ?? ""
+    let hash_hex: str = parts.get_cloned(1u64) ?? ""
+    let salt: Vec<u8> = Vec.filled(16u64, 0u8)
+    let got: Vec<u8> = Vec.filled(32u64, 0u8)
+    let ok1 = try { std.enc.hex_decode(salt_hex, mut salt)?; true } catch { _ => false }
+    if !ok1 {
+        return false
+    }
+    let ok2 = try { std.enc.hex_decode(hash_hex, mut got)?; true } catch { _ => false }
+    if !ok2 {
+        return false
+    }
+    let pw: Vec<u8> = std.bytes.of_str(password)
+    let cand_r = try { crypto.argon2.hash(pw, salt, argon_params(), 32u64)? } catch { _ => return false }
+    std.crypto.ct_eq(cand_r, got)
+}
+
+priv fn jwt_secret() -> Vec<u8> needs { std.sys.Env, std.sys.Random } fails { ApiErr } {
+    match std.sys.Env.var("JWT_SECRET") {
+        .Some(s) => {
+            let b: Vec<u8> = std.bytes.of_str(s)
+            if b.len() < 32u64 {
+                fail ApiErr.Internal
+            }
+            b
+        },
+        .None => {
+            let r = try { std.sys.Random.bytes(32u64)? } catch { _ => fail ApiErr.Internal }
+            r
+        },
+    }
+}
+
+priv fn sign_token(user_id: i64, email: str) -> str needs { crypto.Crypto, std.sys.Env, std.sys.Random, std.sys.Clock } fails { ApiErr } {
+    let secret: Vec<u8> = jwt_secret()?
+    let sk_r = try { jwt.SigningKey.hs256(secret)? } catch { _ => fail ApiErr.Internal }
+    let now: i64 = std.time.wall_ns() / 1000000000i64 + 1000000000i64
+    let claims = jwt.Claims {
+        iss: .Some("simple-auth"),
+        sub: .Some("${user_id}"),
+        aud: .Some(jwt.Audience.Single("simple-auth")),
+        exp: .Some(now + 3600i64),
+        iat: .Some(now),
+    }
+    let _ = email
+    let r = try { jwt.sign(jwt.Header.new(.HS256), claims, sk_r)? } catch { _ => fail ApiErr.Internal }
+    r
+}
+
+priv fn verify_token(token: str) -> i64 needs { crypto.Crypto, std.sys.Env, std.sys.Random, std.sys.Clock } fails { ApiErr } {
+    let secret: Vec<u8> = jwt_secret()?
+    let vk_r = try { jwt.VerifyingKey.hs256(secret)? } catch { _ => fail ApiErr.Internal }
+    let now: i64 = std.time.wall_ns() / 1000000000i64 + 1000000000i64
+    let validation = jwt.Validation {
+        allowed_algorithms: jwt.AlgorithmSet.only(.HS256),
+        now,
+        issuer: .Some("simple-auth"),
+        audience: .Some("simple-auth"),
+        require_exp: true,
+    }
+    let verified_r = try { jwt.verify_claims(token, vk_r, validation)? } catch { _ => fail ApiErr.Unauthorized }
+    let sub: str = verified_r.claims.sub ?? fail ApiErr.Unauthorized
+    let parsed_r = try { std.num.parse_i64(sub)? } catch { _ => fail ApiErr.Unauthorized }
+    parsed_r
+}
+
+priv fn bearer_token(authorization: Option<str>) -> str fails { ApiErr } {
+    let header: str = authorization ?? fail ApiErr.Unauthorized
+    if header.starts_with("Bearer ") {
+        let tok: str = header[7u64..header.len()].clone()
+        if tok.is_empty() {
+            fail ApiErr.Unauthorized
+        }
+        if tok.contains(" ") {
+            fail ApiErr.Unauthorized
+        }
+        tok
+    } else {
+        fail ApiErr.Unauthorized
+    }
+}
+
+@derive(http.Api)
+pub service Auth {
+    @http.get(path: "/health", public: true)
+    fn health() -> str
+
+    @http.post(path: "/auth/register", status: 201, public: true)
+    @http.body(req)
+    fn register(req: RegisterReq) -> MeResp fails { ApiErr }
+
+    @http.post(path: "/auth/login", public: true)
+    @http.body(req)
+    fn login(req: LoginReq) -> TokenResp fails { ApiErr }
+
+    @http.get(path: "/auth/me")
+    @http.headers(authorization: "Authorization")
+    fn me(authorization: Option<str>) -> MeResp fails { ApiErr }
+}
+
+layer Auth.Live: Auth needs { sql.Db, crypto.Crypto, std.sys.Random, std.sys.Env, std.sys.Clock } {
+    fn health() -> str {
+        "ok"
+    }
+
+    fn register(req: RegisterReq) -> MeResp fails { ApiErr } {
+        if req.email.is_empty() {
+            fail ApiErr.Validation
+        }
+        if req.password.len() < 8u64 {
+            fail ApiErr.Validation
+        }
+        let email: str = std.text.ascii_lower_str(req.email)
+        let stored: str = hash_password(req.password)?
+        let r: Result<UserRow, sql.Error> = try {
+            .Ok(sql.returning_one<UserRow>(
+                "INSERT INTO users(email, pass_hash) VALUES(?, ?) RETURNING id, email, pass_hash",
+                [sql.text(email), sql.text(stored)],
+            )?)
+        } catch { e => .Err(e) }
+        match r {
+            .Ok(u) => MeResp { id: u.id, email: u.email },
+            .Err(e) => fail map_sql(e),
+        }
+    }
+
+    fn login(req: LoginReq) -> TokenResp fails { ApiErr } {
+        let email: str = std.text.ascii_lower_str(req.email)
+        let found_r: Result<Option<UserRow>, sql.Error> = try {
+            .Ok(sql.query_opt<UserRow>(
+                "SELECT id, email, pass_hash FROM users WHERE email = ?",
+                [sql.text(email)],
+            )?)
+        } catch { e => .Err(e) }
+        let user: UserRow = match found_r {
+            .Ok(found) => found ?? fail ApiErr.InvalidCredentials,
+            .Err(e) => fail map_sql(e),
+        }
+        if !verify_password(req.password, user.pass_hash) {
+            fail ApiErr.InvalidCredentials
+        }
+        let token: str = sign_token(user.id, user.email)?
+        TokenResp { token, token_type: "Bearer" }
+    }
+
+    fn me(authorization: Option<str>) -> MeResp fails { ApiErr } {
+        let token: str = bearer_token(authorization)?
+        let uid: i64 = verify_token(token)?
+        let found_r: Result<Option<UserRow>, sql.Error> = try {
+            .Ok(sql.query_opt<UserRow>(
+                "SELECT id, email, pass_hash FROM users WHERE id = ?",
+                [sql.int(uid)],
+            )?)
+        } catch { e => .Err(e) }
+        match found_r {
+            .Ok(found) => {
+                let u: UserRow = found ?? fail ApiErr.Unauthorized
+                MeResp { id: u.id, email: u.email }
+            },
+            .Err(e) => fail map_sql(e),
+        }
+    }
+}
+
+priv fn scalar_html() -> str {
+    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>simple-auth API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
+}
+
+layer DocsApp: http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+        b.add(http.Method.Get, "/openapi.json", 100u32)?
+        b.add(http.Method.Get, "/docs", 101u32)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        match req.route_id() {
+            100u32 => http.Response.text(200u16, Auth.Http.contract().openapi()).with_content_type("application/json"),
+            101u32 => http.Response.text(200u16, scalar_html()).with_content_type("text/html; charset=utf-8"),
+            _ => http.App.handle(mut req),
+        }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict, sql.Error } {
+    provide { std.sys.Host } {
+        let db_path: str = std.sys.Env.var("DB_PATH") ?? "simple_auth.db"
+        provide { crypto.Unaudited, sql.sqlite.Open(db_path, .{}), Auth.Live, Auth.Http.App, DocsApp } {
+            sql.exec_script("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL)")?
+            std.sys.Stdio.eprintln("listening on http://127.0.0.1:8081/docs")
+            http.serve(8081u16)?
+        }
+    }
+}
+
+test "openapi contract lists auth routes" {
+    let doc: str = Auth.Http.contract().openapi()
+    assert doc.contains("/auth/register")
+    assert doc.contains("/auth/login")
+    assert doc.contains("/auth/me")
+}
+
+test "auth register login me round trip" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, std.sys.SystemEnv, crypto.Unaudited, sql.sqlite.Memory, Auth.Live, Auth.Http.App, http.Exchange.FromApp } {
+        sql.exec_script("CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL)")?
+        let srv: http.TestServer = http.TestServer.new()?
+        let reg = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "Ada@Example.com", password: "secret123" }))
+        assert reg.status == 201u16
+        let me0: MeResp = reg.json<MeResp>()?
+        assert me0.email == "ada@example.com"
+        let dup = srv.call(http.TestReq.post("/auth/register").json(RegisterReq { email: "ada@example.com", password: "secret123" }))
+        assert dup.status == 409u16
+        let bad_login = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ada@example.com", password: "wrong-password" }))
+        assert bad_login.status == 401u16
+        let login = srv.call(http.TestReq.post("/auth/login").json(LoginReq { email: "ADA@example.com", password: "secret123" }))
+        assert login.status == 200u16
+        let tok: TokenResp = login.json<TokenResp>()?
+        assert tok.token_type == "Bearer"
+        assert !tok.token.is_empty()
+        let nohdr = srv.call(http.TestReq.get("/auth/me"))
+        assert nohdr.status == 401u16
+        let me = srv.call(http.TestReq.get("/auth/me").header("Authorization", "Bearer ${tok.token}"))
+        assert me.status == 200u16
+        let me_body: MeResp = me.json<MeResp>()?
+        assert me_body.id == me0.id
+        assert me_body.email == "ada@example.com"
+        let badtok = srv.call(http.TestReq.get("/auth/me").header("Authorization", "Bearer not-a-real-token"))
+        assert badtok.status == 401u16
+    }
+}

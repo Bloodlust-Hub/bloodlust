@@ -1,0 +1,5 @@
+Package {
+    name: "bloodlust"
+    version: "0.1.0"
+    entry: "bloodlust.main"
+}

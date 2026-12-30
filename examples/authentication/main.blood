@@ -115,7 +115,7 @@ priv fn jwt_secret() -> Vec<u8> needs { std.sys.Env, std.sys.Random } fails { Ap
 priv fn sign_token(user_id: i64, email: str) -> str needs { crypto.Crypto, std.sys.Env, std.sys.Random, std.sys.Clock } fails { ApiErr } {
     let secret: Vec<u8> = jwt_secret()?
     let sk_r = try { jwt.SigningKey.hs256(secret)? } catch { _ => fail ApiErr.Internal }
-    let now: i64 = std.time.wall_ns() / 1000000000i64 + 1000000000i64
+    let now: i64 = std.time.wall_ns() / 1000000000i64
     let claims = jwt.Claims {
         iss: .Some("hemorva"),
         sub: .Some("${user_id}"),
@@ -131,7 +131,7 @@ priv fn sign_token(user_id: i64, email: str) -> str needs { crypto.Crypto, std.s
 priv fn verify_token(token: str) -> i64 needs { crypto.Crypto, std.sys.Env, std.sys.Random, std.sys.Clock } fails { ApiErr } {
     let secret: Vec<u8> = jwt_secret()?
     let vk_r = try { jwt.VerifyingKey.hs256(secret)? } catch { _ => fail ApiErr.Internal }
-    let now: i64 = std.time.wall_ns() / 1000000000i64 + 1000000000i64
+    let now: i64 = std.time.wall_ns() / 1000000000i64
     let validation = jwt.Validation {
         allowed_algorithms: jwt.AlgorithmSet.only(.HS256),
         now,

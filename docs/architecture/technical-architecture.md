@@ -55,8 +55,8 @@ Blood 0.0.28:
 
 | Eksperimen | Lokasi | Membuktikan | Status |
 |---|---|---|---|
-| CRUD Produk | `simple-CRUD/main.blood` | `@derive(http.Api)` service + `layer Live needs { sql.Db }`, SQLite via `sql.sqlite.Open`, `DocsApp` wrapper (`/openapi.json`, `/docs`), test `http.Call.Loopback`, fingerprint `cargo`-free build binary | Verified |
-| Auth JWT | `simple-auth/main.blood` | Register/login/me, Argon2id (`crypto.Unaudited`), JWT HS256 (`pkg jwt`), header `Authorization` bearer, `http.TestServer` + `http.Exchange.FromApp` | Verified (experiment) |
+| CRUD Produk | `examples/rest-api/main.blood` | `@derive(http.Api)` service + `layer Live needs { sql.Db }`, SQLite via `sql.sqlite.Open`, `DocsApp` wrapper (`/openapi.json`, `/docs`), test `http.Call.Loopback`, fingerprint `cargo`-free build binary | Verified |
+| Auth JWT | `examples/authentication/main.blood` | Register/login/me, Argon2id (`crypto.Unaudited`), JWT HS256 (`pkg jwt`), header `Authorization` bearer, `http.TestServer` + `http.Exchange.FromApp` | Verified (experiment) |
 
 Catatan baseline:
 
@@ -212,7 +212,7 @@ Rilis awal dianggap berhasil apabila:
     **Status:** Verified pada kedua eksperimen (core HTTP saja cukup
     untuk CRUD; SQL/JWT adalah layer terpisah).
 -   Contoh REST API dapat dijalankan pada versi Blood yang dipatok.
-    **Status:** Verified (`simple-CRUD`, `simple-auth`).
+    **Status:** Verified (`examples/rest-api`, `examples/authentication`).
 -   Dokumentasi membedakan API stabil, experimental, dan proposal.
     **Status:** dokumen ini; implementasi menyusul.
 -   Benchmark dasar dapat direproduksi.
@@ -493,7 +493,7 @@ mengikuti pilihan `Bloodlust-Hub` sampai diputuskan berbeda.
 Repo remote `Bloodlust-Hub/bloodlust` adalah rumah permanen
 framework. Pengembangan lokal dilakukan di folder `bloodlust/`
 yang nantinya di-push ke repo tersebut. Eksperimen Phase 0
-(`simple-CRUD/`, `simple-auth/` di workspace root) adalah kandidat
+(`examples/rest-api/`, `examples/authentication/` di workspace root) adalah kandidat
 isi `examples/` dan tidak ditulis ulang dari nol; keduanya
 dipindahkan/dirapikan saat Phase 1 dimulai.
 
@@ -528,8 +528,8 @@ bloodlust/
 |       `-- README.md
 |-- examples/
 |   |-- hello-world/           <- pola Notes terverifikasi
-|   |-- rest-api/              <- dari simple-CRUD
-|   `-- authentication/        <- dari simple-auth
+|   |-- rest-api/              <- dari rest-api
+|   `-- authentication/        <- dari authentication
 |-- docs/
 |   |-- architecture/          <- dokumen ini + decisions/ (ADR per file)
 |   |-- internals/             <- blood-compatibility.md (tabel Verified)
@@ -704,7 +704,7 @@ The public API should be:
 ## 6.2 Hello World --- pola terverifikasi
 
 Pola berikut adalah bentuk yang terbukti compile dan jalan pada
-Blood 0.0.28 (diringkas dari `simple-CRUD`):
+Blood 0.0.28 (diringkas dari `examples/rest-api`):
 
 ``` blood
 namespace app
@@ -1709,7 +1709,7 @@ If password authentication is implemented:
 -   Never log passwords or raw credentials.
 -   Avoid implementing cryptographic primitives in Bloodlust.
 
-**Status pada Blood 0.0.28 (Verified, experiment):** `simple-auth`
+**Status pada Blood 0.0.28 (Verified, experiment):** `examples/authentication`
 memakai `crypto.argon2.hash` dari package `crypto` dengan backend
 `crypto.Unaudited`, salt acak 16 byte dari `std.sys.Random`, format
 tersimpan `salt_hex:hash_hex`, dan verifikasi constant-time
@@ -1735,7 +1735,7 @@ JWT support should use a vetted implementation. Validate:
 
 Never trust an algorithm selected only from an untrusted token header.
 
-**Status pada Blood 0.0.28 (Verified, experiment):** `simple-auth`
+**Status pada Blood 0.0.28 (Verified, experiment):** `examples/authentication`
 memakai `jwt.sign`/`jwt.verify_claims` dari package `jwt` (HS256,
 `crypto.Unaudited`): `Validation` dibatasi `AlgorithmSet.only(.HS256)`,
 `issuer`/`audience` tetap, `require_exp: true`, umur token 1 jam.
@@ -2553,7 +2553,7 @@ sederhana; tidak ada dependency opsional yang wajib.
 
 Tasks:
 
--   Pindahkan `simple-CRUD` menjadi `examples/rest-api`.
+-   Pindahkan `examples/rest-api` menjadi `examples/rest-api`.
 -   Tabel `products`, CRUD ter-parameterisasi, error `404/422/500`.
 
 Exit criteria: contoh CRUD jalan dan ter-test (Loopback/TestServer).
@@ -2562,7 +2562,7 @@ Exit criteria: contoh CRUD jalan dan ter-test (Loopback/TestServer).
 
 Tasks:
 
--   Pindahkan `simple-auth` menjadi `examples/authentication`.
+-   Pindahkan `examples/authentication` menjadi `examples/authentication`.
 -   Register/login/me, Argon2id + JWT HS256, secret via env.
 
 Exit criteria: round-trip auth ter-test; token kosong/palsu `401`.
@@ -2657,8 +2657,8 @@ experiments.
 
 Status dievaluasi terhadap baseline Blood 0.0.28: HTTP Echo, JSON
 API, Router, Middleware (wrapper `http.App`), dan Lifecycle
-(startup/cleanup) sudah **Verified** lewat `simple-CRUD`/
-`simple-auth`. Lifecycle dalam arti graceful shutdown, Concurrent
+(startup/cleanup) sudah **Verified** lewat `examples/rest-api`/
+`examples/authentication`. Lifecycle dalam arti graceful shutdown, Concurrent
 HTTP, PostgreSQL Pool, File Upload, Background Worker, WebSocket,
 FFmpeg Worker, dan MCP Server tetap **Pending** (P1--P3) dan wajib
 lolos PoC before klaim fitur terkait masuk roadmap versi mana pun.
@@ -2925,7 +2925,7 @@ belum terbukti:
 -   ORM.
 -   Authentication suite lengkap -- auth dasar (register/login/me)
     termasuk milestone `0.1.0` karena sudah terverifikasi pada
-    eksperimen (`simple-auth`); authorization policy suite tetap
+    eksperimen (`examples/authentication`); authorization policy suite tetap
     di luar milestone pertama.
 -   Distributed queue.
 -   Workflow engine.
@@ -3017,8 +3017,8 @@ Urutan berikutnya (keputusan terkunci 2026-12-31):
     (Bab 5, 29, 37 revisi ini) -- **selesai pada rilis dokumen ini**.
 2.  Scaffold `bloodlust/` sebagai workspace satu package
     (Tahap A pada 5.2) dan pin toolchain di manifest.
-3.  Pindahkan `simple-CRUD` -> `examples/rest-api` dan
-    `simple-auth` -> `examples/authentication` tanpa menulis ulang
+3.  Pindahkan `examples/rest-api` -> `examples/rest-api` dan
+    `examples/authentication` -> `examples/authentication` tanpa menulis ulang
     logika; sesuaikan `namespace`/manifest ke member workspace.
 4.  Kerjakan PoC pending yang memblokir `0.1.0`: query parameters
     di fasad, CORS wrapper, request ID/logger dasar, dan putuskan
@@ -3194,8 +3194,8 @@ kembali:
 | Template | Sumber | Isi minimum | Status |
 |---|---|---|---|
 | `hello-world` (default) | `examples/hello-world` | Service derive + `provide` + `DocsApp`, tanpa DB/auth | Wajib `0.1.0` |
-| `rest-api` (`--db sqlite`) | `examples/rest-api` (dari `simple-CRUD`) | CRUD produk di SQLite, DDL idempotent | Wajib `0.1.0` |
-| `auth` | `examples/authentication` (dari `simple-auth`) | Register/login/me, Argon2id + JWT, secret via env | Wajib `0.1.0` |
+| `rest-api` (`--db sqlite`) | `examples/rest-api` (dari `examples/rest-api`) | CRUD produk di SQLite, DDL idempotent | Wajib `0.1.0` |
+| `auth` | `examples/authentication` (dari `examples/authentication`) | Register/login/me, Argon2id + JWT, secret via env | Wajib `0.1.0` |
 | `worker` / `realtime` / gabungan | contoh lanjutan (Bab 29 `0.4.x`) | Sesuai milestone fiturnya | Proposal |
 
 ## 38.5 Struktur proyek hasil scaffold

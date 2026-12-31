@@ -6,6 +6,16 @@ dokumen arsitektur).
 
 ## [Unreleased]
 
+## [0.1.2] - Default port 4004
+
+- `hemorva.server_config()` sekarang memakai `4004` saat `PORT` tidak disetel, bukan `8080`.
+  Migration: aplikasi yang selama ini mengandalkan default lama perlu memasang `PORT` secara eksplisit.
+- Contoh hello-world, rest-api, dan middleware sekarang memakai `4004`.
+  Contoh authentication tetap memakai port contohnya sendiri (`8081`).
+- Tidak ada perubahan API lain dari `0.1.1`.
+
+Pasangan teruji: Hemorva `0.1.2` <-> Blood `0.0.28`.
+
 ## [0.1.1] - Dokumentasi dan rilis patch
 
 - Menjelaskan cara kerja package Blood: `blood pkg add` mendaftarkan

@@ -1,6 +1,6 @@
 Package {
     name: "hemorva"
-    version: "0.1.1"
+    version: "0.1.2"
     src: "."
     caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio]
     deps: [

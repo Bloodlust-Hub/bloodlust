@@ -10,3 +10,7 @@
 *.db
 *.db-shm
 *.db-wal
+
+# Brand assets are source files, not build output.
+!docs/brand/*.svg
+!docs/brand/*.ico

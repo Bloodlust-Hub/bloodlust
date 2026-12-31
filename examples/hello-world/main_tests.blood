@@ -1,4 +1,4 @@
-namespace hemorva
+namespace hello_world
 
 test "openapi contract lists notes routes" {
     let doc: str = Notes.Http.contract().openapi()

@@ -4,6 +4,6 @@ Package {
     entry: "middleware.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "hemorva", source: .Path { path: "../../" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "hemorva", source: .Path { path: "../../" }, caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
     ]
 }

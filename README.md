@@ -15,11 +15,29 @@ pre-alpha; do not use them in production.
 blood pkg add github:Hemorva-HQ/hemorva@v0.1.0
 ```
 
-Copy the grants `pkg add` prints into your `package.blood`, and give
-the `hemorva` dependency the capabilities its helpers need:
-`.Clock`, `.Env`, `.Fs`, `.Net`, `.Process`, `.Random`, `.Scheduler`.
-Without `.Env` and `.Random`, `server_config` and `RequestIdApp` fail
-the check. The grants cover the transitive `http` tree.
+Copy the grants `pkg add` prints into your `package.blood`. Your app
+also names `http.*` directly in its own code, so declare `http` as a
+direct dependency too. The working shape is:
+
+```blood
+Package {
+    name: "shop"
+    version: "0.1.0"
+    entry: "shop.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "hemorva", source: .Git { url: "https://github.com/Hemorva-HQ/hemorva.git", tag: "v0.1.0" }, caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
+    ]
+    grants: [
+        Grant { via: ["hemorva", "http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["hemorva", "http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["hemorva", "http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
+    ]
+}
+```
+
+Do not add a grant for `hemorva -> http` itself: once `http` is a direct
+dependency, its authority stays on the `Dep` edge.
 
 ## Quickstart
 

@@ -36,3 +36,10 @@ resolves without `--path`. A consumer still needs caps for the helpers:
 `.Env` for `server_config`, `.Random` for `RequestIdApp`, and `.Net`
 (or `.Fs`/`.Process`/`.Tty`) for `serve_graceful`. Without them,
 `blood check` rejects the wiring and names the missing capability.
+
+Consumer code that names `http.*` must also declare `http` as a
+`direct Dep`. Once it is direct, a `hemorva -> http` grant is rejected,
+so only the deeper `schedule`/`tls`/`tls.io` grants remain. The root
+`hemorva` package declares the full capability ceiling
+(`.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio`)
+so example members that use SQLite and stdio are not cut off.

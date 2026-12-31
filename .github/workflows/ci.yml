@@ -20,7 +20,7 @@ jobs:
       - name: Lint
         run: blood lint
       - name: Build check
-        working-directory: packages/hemorva
+        working-directory: examples/hello-world
         run: blood build -o /tmp/hemorva-bin
 
   website:

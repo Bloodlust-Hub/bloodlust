@@ -6,6 +6,25 @@ dokumen arsitektur).
 
 ## [Unreleased]
 
+## [0.1.0] - Rilis pertama terpakai
+
+- Fondasi HTTP selesai: komposisi `provide`, derived service, layer,
+  `DocsApp`, error boundary, `With<T>`, dan query params adalah jalur resmi.
+- Middleware bawaan di package inti: CORS (`hemorva.CorsApp`, fail-closed),
+  request ID (`hemorva.RequestIdApp`), dan logger per request lewat
+  `std.Log` (`hemorva.LoggerApp`); sink dipilih pemakai.
+- `hemorva.server_config()` memvalidasi `PORT` dan `DB_PATH` sebelum serve;
+  `hemorva.serve_graceful(port)` mendrain request yang sedang jalan saat
+  SIGINT/SIGTERM dalam `drain_ms` (default 5000).
+- Konsumsi publik diperbaiki: package flat di root repo sehingga
+  `blood pkg add github:Hemorva-HQ/hemorva@v0.1.0` jalan tanpa `--path`.
+  Konsumen perlu caps `.Env` dan `.Random` untuk helper di atas.
+- Contoh middleware ditambahkan; scaffold Tahap 1 `tools/hemorva-create`
+  membuat proyek hello-world/rest-api/auth yang langsung bisa di-lock.
+- Repo baru `skills` dan `awesome-hemorva` menemani rilis ini.
+
+Pasangan teruji: Hemorva `0.1.0` <-> Blood `0.0.28`.
+
 ## [0.0.4] - Konsolidasi fondasi
 
 - Pola komposisi inti dibekukan di catatan internal: service derive,

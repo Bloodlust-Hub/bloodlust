@@ -10,6 +10,7 @@ arsitektur). Baris baru hanya ditambah setelah `blood check`,
 | `0.0.2` | `0.0.28` | REST CRUD + SQLite: `sql.migrate`, pool eksplisit, test lifecycle |
 | `0.0.3` | `0.0.28` | Auth dasar: JWT HS256 (`iss`/`aud` = hemorva), Argon2id, migrasi users |
 | `0.0.4` | `0.0.28` | Konsolidasi: pola inti dibekukan, hello-world jadi contoh, logo B resmi |
+| `0.1.0` | `0.0.28` | Rilis pertama terpakai: middleware CORS/request-id/logger, config tervalidasi, graceful serve, konsumsi `pkg add` terbukti dari proyek kosong |
 
 Yang belum terverifikasi pada pasangan ini: query params di fasad,
 CORS wrapper, graceful shutdown via signals, fluent builder, schema

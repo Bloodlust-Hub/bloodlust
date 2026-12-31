@@ -22,3 +22,17 @@ blood pkg add github:Hemorva-HQ/hemorva@v0.0.4 --path packages/hemorva --dry-run
 That works, but it is not the documented first-party form. Version 0.1.0
 must fix the root lookup instead of asking every user to remember the
 subpath flag.
+
+## Fixed in 0.1.0
+
+The package is flat at the repo root (`src: "."`, sources in
+`main.blood`). From an empty project:
+
+```sh
+blood pkg add github:Hemorva-HQ/hemorva@v0.1.0
+```
+
+resolves without `--path`. A consumer still needs caps for the helpers:
+`.Env` for `server_config`, `.Random` for `RequestIdApp`, and `.Net`
+(or `.Fs`/`.Process`/`.Tty`) for `serve_graceful`. Without them,
+`blood check` rejects the wiring and names the missing capability.

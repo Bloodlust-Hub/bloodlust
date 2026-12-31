@@ -5,9 +5,21 @@ Hemorva is a minimalist HTTP framework for Blood. Endpoints are declared as
 happens in `provide` blocks. The server runs through `http.serve` from the
 upstream `http` package.
 
-Status: `0.0.1` (foundation). Pinned Blood version: `0.0.28` (`toolchain`
+Status: `0.1.0`. Pinned Blood version: `0.0.28` (`toolchain`
 in `workspace.blood`). Blood's crypto and TLS are still unaudited
 pre-alpha; do not use them in production.
+
+## Use it from your own project
+
+```sh
+blood pkg add github:Hemorva-HQ/hemorva@v0.1.0
+```
+
+Copy the grants `pkg add` prints into your `package.blood`, and give
+the `hemorva` dependency the capabilities its helpers need:
+`.Clock`, `.Env`, `.Fs`, `.Net`, `.Process`, `.Random`, `.Scheduler`.
+Without `.Env` and `.Random`, `server_config` and `RequestIdApp` fail
+the check. The grants cover the transitive `http` tree.
 
 ## Quickstart
 
@@ -25,7 +37,8 @@ The example server listens on `127.0.0.1:8080`. Open
 
 ## Repository layout
 
-- `packages/hemorva` — the main framework package.
+- `.` (root `package.blood`, `src: "."`) — the main framework package.
+  It is flat on purpose so `blood pkg add` finds it without `--path`.
 - `examples/` — examples checked in CI.
 - `docs/architecture/` — architecture document (`technical-architecture.md`).
 - `docs/internals/` — compatibility notes.

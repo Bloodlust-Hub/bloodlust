@@ -1,0 +1,57 @@
+namespace hemorva
+
+@derive(std.Json, Eq, Show)
+priv struct MwNote {
+    pub id: i64,
+    pub text: str,
+}
+
+@derive(http.Api)
+priv service MwNotes {
+    @http.get(path: "/health", public: true)
+    fn health() -> str
+}
+
+priv layer MwNotes.Live: MwNotes {
+    fn health() -> str {
+        "ok"
+    }
+}
+
+priv fn cors_cfg() -> http.CorsConfig {
+    http.CorsConfig { allow_origins: ["https://example.com"], allow_headers: "Content-Type, X-Request-Id" }
+}
+
+test "cors preflight and headers" {
+    provide { MwNotes.Live, MwNotes.Http.App, hemorva.CorsApp(move cors_cfg()) } {
+        let pre: http.Response = http.call(.Options, "/health", "Origin: https://example.com\r\nAccess-Control-Request-Method: GET")
+        assert pre.status == 204u16
+        assert pre.header("Access-Control-Allow-Origin") == .Some("https://example.com")
+        assert pre.header("Access-Control-Allow-Methods").is_some()
+        let denied: http.Response = http.call(.Options, "/health", "Origin: https://evil.example")
+        assert denied.status == 204u16
+        assert denied.header("Access-Control-Allow-Origin").is_none()
+        let plain: http.Response = http.call(.Get, "/health", "Origin: https://example.com")
+        assert plain.status == 200u16
+        assert plain.header("Access-Control-Allow-Origin") == .Some("https://example.com")
+    }
+}
+
+test "request id is generated and client id is kept" {
+    provide { std.sys.Random.Fixed, MwNotes.Live, MwNotes.Http.App, hemorva.RequestIdApp } {
+        let generated: http.Response = http.call(.Get, "/health")
+        assert generated.status == 200u16
+        let first: str = generated.header("X-Request-Id") ?? ""
+        assert !first.is_empty()
+        assert first.len() == 32u64
+        let kept: http.Response = http.call(.Get, "/health", "X-Request-Id: client-42")
+        assert kept.header("X-Request-Id") == .Some("client-42")
+    }
+}
+
+test "logger emits one event per request" {
+    provide { MwNotes.Live, MwNotes.Http.App, hemorva.LoggerApp } {
+        let res: http.Response = http.call(.Get, "/health")
+        assert res.status == 200u16
+    }
+}

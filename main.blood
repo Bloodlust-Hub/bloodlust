@@ -1,5 +1,57 @@
 namespace hemorva
 
 pub fn version() -> str {
-    "0.0.4"
+    "0.1.0"
+}
+
+pub layer CorsApp(move config: http.CorsConfig): http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if req.cors_preflight(config) is .Some(preflight) {
+            return preflight
+        }
+        let res: http.Response = http.App.handle(mut req)
+        req.apply_cors(mut res, config)
+        res
+    }
+}
+
+pub layer RequestIdApp: http.App needs { http.App, std.sys.Random } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let incoming: str = req.header("X-Request-Id") ?? ""
+        let res: http.Response = http.App.handle(mut req)
+        if !incoming.is_empty() {
+            return res.with_header("X-Request-Id", incoming)
+        }
+        let bytes_r = try { std.sys.Random.bytes(16u64)? } catch { _ => return res }
+        let id: str = std.enc.hex_str(bytes_r)
+        res.with_header("X-Request-Id", id)
+    }
+}
+
+pub fn request_id(req: http.Request) -> str {
+    req.header("X-Request-Id") ?? ""
+}
+
+pub layer LoggerApp: http.App needs { http.App, std.Log } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let method: str = std.text.show(req.method())
+        let res: http.Response = http.App.handle(mut req)
+        std.Log.emit(std.log.Level.Info, "hemorva", .None, "request", [
+            std.log.Field.Str("method", method),
+            std.log.Field.Uint("status", res.status.to_u64()),
+        ])
+        res
+    }
 }

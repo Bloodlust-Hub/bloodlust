@@ -1,0 +1,160 @@
+#!/bin/sh
+set -eu
+
+template=hello-world
+want_verify=0
+path=
+name=
+
+usage() {
+    echo "Usage: hemorva-create [PATH] [--name PKG] [--template NAME] [--verify]"
+    echo "Templates: hello-world (default), rest-api, auth"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        --name)
+            [ $# -ge 2 ] || { echo "error: --name needs a value" >&2; exit 2; }
+            name=$2
+            shift 2
+            ;;
+        --template)
+            [ $# -ge 2 ] || { echo "error: --template needs a value" >&2; exit 2; }
+            template=$2
+            shift 2
+            ;;
+        --auth)
+            template=auth
+            shift
+            ;;
+        --db)
+            [ "$2" = "sqlite" ] || { echo "error: only --db sqlite is supported" >&2; exit 2; }
+            template=rest-api
+            shift 2
+            ;;
+        --verify)
+            want_verify=1
+            shift
+            ;;
+        --force)
+            echo "error: --force is not supported yet; choose an empty destination" >&2
+            exit 2
+            ;;
+        --*)
+            echo "error: unknown flag: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            if [ -n "$path" ]; then
+                echo "error: unexpected extra argument: $1" >&2
+                exit 2
+            fi
+            path=$1
+            shift
+            ;;
+    esac
+done
+
+[ -n "$path" ] || { usage >&2; exit 2; }
+
+command -v blood >/dev/null 2>&1 || {
+    echo "error: blood not found in PATH. Install Blood 0.0.28 first: https://blood-lang.org/" >&2
+    exit 1
+}
+
+case "$template" in
+    hello-world|rest-api|auth) ;;
+    *)
+        echo "error: unknown template: $template (expected hello-world, rest-api, or auth)" >&2
+        exit 2
+        ;;
+esac
+
+if [ -z "$name" ]; then
+    name=$(basename "$path" | tr '-' '_')
+fi
+
+case "$name" in
+    ""|*[!A-Za-z0-9_.]*)
+        echo "error: invalid package name: $name" >&2
+        exit 2
+        ;;
+esac
+
+if [ -e "$path/package.blood" ]; then
+    echo "error: $path already contains a Blood package; choose an empty destination" >&2
+    exit 1
+fi
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+case "$template" in
+    hello-world) src="$repo_root/examples/hello-world" ;;
+    rest-api) src="$repo_root/examples/rest-api" ;;
+    auth) src="$repo_root/examples/authentication" ;;
+esac
+
+blood --version
+blood new "$path" --name "$name"
+
+# The template files become the new project's sources. The package
+# name and entry point are rewritten textually; there is no template
+# engine on purpose.
+cp "$src/main.blood" "$path/main.blood"
+[ ! -f "$src/main_tests.blood" ] || cp "$src/main_tests.blood" "$path/main_tests.blood"
+[ ! -f "$src/.env.example" ] || cp "$src/.env.example" "$path/.env.example"
+[ ! -f "$src/README.md" ] || cp "$src/README.md" "$path/README.md"
+
+python3 - "$path" "$name" "$template" "$src" <<'PY'
+import pathlib
+import re
+import sys
+
+path = pathlib.Path(sys.argv[1])
+name = sys.argv[2]
+template = sys.argv[3]
+main = path / "main.blood"
+text = main.read_text()
+text = re.sub(r"^namespace \S+", f"namespace {name}", text, count=1, flags=re.M)
+main.write_text(text)
+
+tests = path / "main_tests.blood"
+if tests.exists():
+    t = tests.read_text()
+    t = re.sub(r"^namespace \S+", f"namespace {name}", t, count=1, flags=re.M)
+    tests.write_text(t)
+
+manifest_src = pathlib.Path(sys.argv[4]) / "package.blood"
+manifest = manifest_src.read_text()
+manifest = re.sub(r'name:\s*"[^"]+"', f'name: "{name}"', manifest, count=1)
+manifest = re.sub(r'entry:\s*"[^"]+"', f'entry: "{name}.main"', manifest, count=1)
+grants = [
+    'Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }',
+    'Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }',
+    'Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }',
+]
+if "sql.sqlite" in manifest:
+    grants.append('Grant { via: ["sql.sqlite", "bsqlite"], source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }')
+manifest = manifest.rstrip()
+assert manifest.endswith("}")
+manifest = manifest[:-1].rstrip() + ",\n    grants: [\n        " + ",\n        ".join(grants) + "\n    ]\n}\n"
+(path / "package.blood").write_text(manifest)
+PY
+
+(cd "$path" && blood pkg lock)
+
+if [ "$want_verify" -eq 1 ]; then
+    (cd "$path" && blood check && blood test)
+fi
+
+echo ""
+echo "Created $path (template: $template, package: $name)"
+echo "Next:"
+echo "  cd $path"
+echo "  blood test"
+echo "  blood run"
+echo "Then open http://127.0.0.1:8080/docs (hello-world and rest-api) or http://127.0.0.1:8081/docs (auth)."

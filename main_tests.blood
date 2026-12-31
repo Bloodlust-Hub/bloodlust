@@ -50,7 +50,7 @@ test "request id is generated and client id is kept" {
 }
 
 test "logger emits one event per request" {
-    provide { MwNotes.Live, MwNotes.Http.App, hemorva.LoggerApp } {
+    provide { MwNotes.Live, MwNotes.Http.App, hemorva.LoggerApp, std.Log.Null } {
         let res: http.Response = http.call(.Get, "/health")
         assert res.status == 200u16
     }

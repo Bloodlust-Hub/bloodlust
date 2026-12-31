@@ -1,0 +1,129 @@
+namespace middleware
+
+@derive(std.Json, Eq, Show)
+pub struct Note {
+    pub id: i64,
+    pub text: str,
+}
+
+@derive(std.Json)
+pub struct NoteDraft {
+    pub text: str,
+}
+
+@derive(Copy)
+pub enum ApiErr {
+    NotFound,
+    Validation,
+    Internal,
+}
+
+impl http.Status for ApiErr {
+    fn status(e: Self) -> u16 {
+        match e {
+            ApiErr.NotFound => 404u16,
+            ApiErr.Validation => 422u16,
+            ApiErr.Internal => 500u16,
+        }
+    }
+}
+
+@derive(http.Api)
+pub service Notes {
+    @http.get(path: "/health", public: true)
+    fn health() -> str
+
+    @http.get(path: "/notes")
+    fn list() -> Vec<Note> fails { ApiErr }
+
+    @http.post(path: "/notes", status: 201)
+    @http.body(draft)
+    fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr }
+}
+
+layer Notes.Memory: Notes {
+    let notes: std.sync.Shared<std.sync.Mutex<Vec<Note>>> = std.sync.Shared.new_mutex<Vec<Note>>([])
+
+    fn health() -> str {
+        "ok"
+    }
+
+    fn list() -> Vec<Note> fails { ApiErr } {
+        std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
+    }
+
+    fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr } {
+        if draft.text.is_empty() {
+            fail ApiErr.Validation
+        }
+        let made = std.sync.Shared.with_mutex(notes, { mut ns =>
+            let made = Note { id: ns.len().to_i64() + 1, text: draft.text.clone() }
+            ns.push(made.clone())
+            made
+        })
+        http.With.created(made.clone()).with_header("X-Note-Id", "${made.id}")
+    }
+}
+
+priv fn cors_config() -> http.CorsConfig {
+    http.CorsConfig {
+        allow_origins: ["http://127.0.0.1:3000"],
+        allow_headers: "Content-Type, X-Request-Id",
+    }
+}
+
+priv fn scalar_html() -> str {
+    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Hemorva Middleware API</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
+}
+
+layer DocsApp: http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+        b.add(http.Method.Get, "/openapi.json", 100u32)?
+        b.add(http.Method.Get, "/docs", 101u32)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        match req.route_id() {
+            100u32 => http.Response.text(200u16, Notes.Http.contract().openapi()).with_content_type("application/json"),
+            101u32 => http.Response.text(200u16, scalar_html()).with_content_type("text/html; charset=utf-8"),
+            _ => http.App.handle(mut req),
+        }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide {
+        std.sys.Host,
+        Notes.Memory,
+        Notes.Http.App,
+        hemorva.CorsApp(move cors_config()),
+        hemorva.RequestIdApp,
+        hemorva.LoggerApp,
+        std.Log.Null,
+        DocsApp,
+    } {
+        std.sys.Stdio.eprintln("listening on http://127.0.0.1:8080/docs")
+        http.serve(8080u16)?
+    }
+}
+
+test "middleware stack adds cors and request id" {
+    provide {
+        std.sys.Random.Fixed,
+        Notes.Memory,
+        Notes.Http.App,
+        hemorva.CorsApp(move cors_config()),
+        hemorva.RequestIdApp,
+        hemorva.LoggerApp,
+        std.Log.Null,
+    } {
+        let plain: http.Response = http.call(.Get, "/health", "Origin: http://127.0.0.1:3000")
+        assert plain.status == 200u16
+        assert plain.header("Access-Control-Allow-Origin") == .Some("http://127.0.0.1:3000")
+        assert plain.header("X-Request-Id").is_some()
+        let preflight: http.Response = http.call(.Options, "/health", "Origin: http://127.0.0.1:3000\r\nAccess-Control-Request-Method: GET")
+        assert preflight.status == 204u16
+        assert preflight.header("Access-Control-Allow-Origin") == .Some("http://127.0.0.1:3000")
+    }
+}

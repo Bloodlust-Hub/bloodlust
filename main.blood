@@ -30,7 +30,7 @@ pub layer RequestIdApp: http.App needs { http.App, std.sys.Random } {
         if !incoming.is_empty() {
             return res.with_header("X-Request-Id", incoming)
         }
-        let bytes_r = try { std.sys.Random.bytes(16u64)? } catch { _ => return res }
+        let bytes_r = try { std.sys.Random.bytes(16u64)? } catch { std.os.Errno { .. } => return res }
         let id: str = std.enc.hex_str(bytes_r)
         res.with_header("X-Request-Id", id)
     }

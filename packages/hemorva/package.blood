@@ -1,8 +1,0 @@
-Package {
-    name: "hemorva"
-    version: "0.0.4"
-    entry: "hemorva.main"
-    deps: [
-        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-    ]
-}

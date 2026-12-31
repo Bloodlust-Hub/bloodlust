@@ -1,6 +1,6 @@
 Package {
     name: "rest_api"
-    version: "0.0.4"
+    version: "0.1.0"
     entry: "rest_api.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }

@@ -11,9 +11,19 @@ pre-alpha; do not use them in production.
 
 ## Use it from your own project
 
+Start from an empty Blood project and add Hemorva as a package. The
+framework repo is the package source; do not clone it as the base of
+your app.
+
 ```sh
+blood new my-api --name my_api
+cd my-api
 blood pkg add github:Hemorva-HQ/hemorva@v0.1.0
 ```
+
+Pin the exact release tag. On Blood `0.0.28`, `@latest` is not a
+moving alias: it resolves as the literal tag `latest` and fails when
+the repo has no such tag.
 
 Copy the grants `pkg add` prints into your `package.blood`. Your app
 also names `http.*` directly in its own code, so declare `http` as a
@@ -39,10 +49,17 @@ Package {
 Do not add a grant for `hemorva -> http` itself: once `http` is a direct
 dependency, its authority stays on the `Dep` edge.
 
-## Quickstart
+Coding agents can install the Hemorva skill with
+`npx skills add Hemorva-HQ/skills --skill hemorva`. There is no
+installed `hemorva` CLI command yet; `tools/hemorva-create` in this
+repo is an optional wrapper for use from a checkout.
+
+## Run the repo examples
+
+Clone this repo only to work on Hemorva itself or to run its
+checked-in examples:
 
 ```sh
-blood --version
 git clone https://github.com/Hemorva-HQ/hemorva.git
 cd hemorva
 blood test

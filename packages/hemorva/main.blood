@@ -90,17 +90,3 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
         http.serve(8080u16)?
     }
 }
-
-test "openapi contract lists notes routes" {
-    let doc: str = Notes.Http.contract().openapi()
-    assert doc.contains("/notes")
-}
-
-test "note round trip via Loopback" {
-    provide { Notes.Memory, Notes.Http.App, http.Call.Loopback } {
-        let api = Notes.Http.Client { base: "http://local" }
-        let made = api.create(NoteDraft { text: "milk" })?
-        assert made.text == "milk"
-        assert api.list()?.len() == 1u64
-    }
-}

@@ -1,0 +1,5 @@
+Package {
+    name: "hemorva"
+    version: "0.1.0"
+    src: "packages/hemorva"
+}

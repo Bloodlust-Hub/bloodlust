@@ -55,3 +55,34 @@ pub layer LoggerApp: http.App needs { http.App, std.Log } {
         res
     }
 }
+@derive(Copy)
+pub enum ConfigError {
+    InvalidPort,
+    InvalidDbPath,
+}
+
+pub struct ServerConfig {
+    pub port: u16,
+    pub db_path: str,
+}
+
+pub fn server_config() -> ServerConfig needs { std.sys.Env } fails { ConfigError } {
+    let port_text: str = std.sys.Env.var("PORT") ?? "8080"
+    let port_r = try { std.num.parse_u64(port_text)? } catch { _ => fail ConfigError.InvalidPort }
+    if port_r == 0u64 || port_r > 65535u64 {
+        fail ConfigError.InvalidPort
+    }
+    let db_path: str = std.sys.Env.var("DB_PATH") ?? "data.db"
+    if db_path.is_empty() {
+        fail ConfigError.InvalidDbPath
+    }
+    ServerConfig { port: port_r.to_u16(), db_path }
+}
+
+pub fn serve_graceful(port: u16) needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals } fails { std.sys.IoError, http.RouteConflict } {
+    let listener: std.os.Fd = http.listen(port)?
+    defer { std.sys.Net.close(move listener) ?? () }
+    let signals = std.sys.Signals.open([.Int, .Term])?
+    defer { std.sys.Signals.close(move signals) ?? () }
+    http.serve_on_signals(listener, signals, http.ServeOptions {}, { _ => .Continue })?
+}

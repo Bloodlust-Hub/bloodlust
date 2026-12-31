@@ -55,3 +55,28 @@ test "logger emits one event per request" {
         assert res.status == 200u16
     }
 }
+test "server config rejects an invalid port" {
+    provide { TestEnvBadPort } {
+        let refused: bool = try {
+            let _ = hemorva.server_config()?
+            false
+        } catch {
+            hemorva.ConfigError.InvalidPort => true,
+            hemorva.ConfigError.InvalidDbPath => false,
+        }
+        assert refused
+    }
+}
+
+layer TestEnvBadPort: std.sys.Env {
+    fn var(name: str) -> std.Option<str> {
+        if name == "PORT" { .Some("not-a-port") } else { .None }
+    }
+    fn var_bytes(name: str) -> std.Option<std.bytes.Bytes> {
+        if name == "PORT" { .Some(std.bytes.Bytes.from_vec(std.bytes.of_str("not-a-port"))) } else { .None }
+    }
+    fn vars_bytes() -> Vec<std.sys.EnvEntryBytes> { [] }
+    fn arg(_i: u64) -> std.Option<str> { .None }
+    fn arg_bytes(_i: u64) -> std.Option<std.bytes.Bytes> { .None }
+    fn hostname() -> str fails { std.sys.IoError } { "test" }
+}

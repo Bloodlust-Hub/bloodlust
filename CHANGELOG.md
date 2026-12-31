@@ -6,6 +6,22 @@ dokumen arsitektur).
 
 ## [Unreleased]
 
+## [0.0.4] - Konsolidasi fondasi
+
+- Pola komposisi inti dibekukan di catatan internal: service derive,
+  layer, `provide`, dan `DocsApp` adalah jalur resmi menuju `0.1.0`.
+  Dua kemampuan kecil dibuktikan di package inti: `With<T>` untuk
+  status/header dari return value, dan query params (`@http.query_params`)
+  yang membedakan nilai hilang dari kosong.
+- Hello-world dipindah dari package inti ke `examples/hello-world`;
+  package `hemorva` kembali menjadi fasad tipis. Setiap contoh kini
+  punya `.env.example` tanpa secret asli dan `README.md` cara jalan.
+- Katalog template dan peta repo di dokumen arsitektur diselaraskan
+  dengan isi nyata repo (org `Hemorva-HQ`, domain rencana `hemorva.com`).
+- Logo B (Split Vessel) diformalkan sebagai aset repo di `docs/brand/`.
+
+Pasangan teruji: Hemorva `0.0.4` <-> Blood `0.0.28`.
+
 ## [0.0.3] - Auth dasar
 
 - Contoh `examples/authentication` dipromosikan menjadi rilis fondasi ketiga:

@@ -92,7 +92,7 @@ layer DocsApp: http.App needs { http.App } {
 
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {
     provide { std.sys.Host, Notes.Memory, Notes.Http.App, DocsApp } {
-        std.sys.Stdio.eprintln("listening on http://127.0.0.1:8080/docs")
-        http.serve(8080u16)?
+        std.sys.Stdio.eprintln("listening on http://127.0.0.1:4004/docs")
+        http.serve(4004u16)?
     }
 }

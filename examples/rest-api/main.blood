@@ -167,8 +167,8 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict, sql.Error } {
         // Two WAL readers; contention surfaces as sql.Error.Busy after busy_ms, never as a hang.
         provide { sql.sqlite.Open(db_path, .{ readers: 2, busy_ms: 5_000 }), Products.Live, Products.Http.App, DocsApp } {
             let _ = sql.migrate(schema_migrations())?
-            std.sys.Stdio.eprintln("listening on http://127.0.0.1:8080/docs")
-            http.serve(8080u16)?
+            std.sys.Stdio.eprintln("listening on http://127.0.0.1:4004/docs")
+            http.serve(4004u16)?
         }
     }
 }

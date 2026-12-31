@@ -9,5 +9,5 @@ blood test
 blood run
 ```
 
-The server listens on `127.0.0.1:8080`. Open `http://127.0.0.1:8080/docs`
+The server listens on `127.0.0.1:4004`. Open `http://127.0.0.1:4004/docs`
 to try the endpoints.

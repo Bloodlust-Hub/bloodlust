@@ -75,9 +75,9 @@ blood test
 blood run
 ```
 
-Server contoh mendengarkan di `127.0.0.1:8080`. Buka
-`http://127.0.0.1:8080/docs` untuk docs interaktif (Scalar), dan
-`http://127.0.0.1:8080/openapi.json` untuk spesifikasinya.
+Server contoh mendengarkan di `127.0.0.1:4004`. Buka
+`http://127.0.0.1:4004/docs` untuk docs interaktif (Scalar), dan
+`http://127.0.0.1:4004/openapi.json` untuk spesifikasinya.
 
 ## Struktur repo
 

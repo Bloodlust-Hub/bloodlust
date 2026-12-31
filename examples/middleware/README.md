@@ -8,4 +8,4 @@ blood test
 blood run
 ```
 
-The server listens on `127.0.0.1:8080`. CORS allows `http://127.0.0.1:3000` by default in this example; change `cors_config()` for your own origin.
+The server listens on `127.0.0.1:4004`. CORS allows `http://127.0.0.1:3000` by default in this example; change `cors_config()` for your own origin.

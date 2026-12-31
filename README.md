@@ -72,9 +72,9 @@ blood test
 blood run
 ```
 
-The example server listens on `127.0.0.1:8080`. Open
-`http://127.0.0.1:8080/docs` for the interactive docs (Scalar) and
-`http://127.0.0.1:8080/openapi.json` for the spec.
+The example server listens on `127.0.0.1:4004`. Open
+`http://127.0.0.1:4004/docs` for the interactive docs (Scalar) and
+`http://127.0.0.1:4004/openapi.json` for the spec.
 
 ## Repository layout
 

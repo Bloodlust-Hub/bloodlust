@@ -5,7 +5,7 @@ Hemorva is a minimalist HTTP framework for Blood. Endpoints are declared as
 happens in `provide` blocks. The server runs through `http.serve` from the
 upstream `http` package.
 
-Status: `0.1.0`. Pinned Blood version: `0.0.28` (`toolchain`
+Status: `0.1.1`. Pinned Blood version: `0.0.28` (`toolchain`
 in `workspace.blood`). Blood's crypto and TLS are still unaudited
 pre-alpha; do not use them in production.
 
@@ -18,12 +18,18 @@ your app.
 ```sh
 blood new my-api --name my_api
 cd my-api
-blood pkg add github:Hemorva-HQ/hemorva@v0.1.0
+blood pkg add github:Hemorva-HQ/hemorva@v0.1.1
 ```
 
 Pin the exact release tag. On Blood `0.0.28`, `@latest` is not a
 moving alias: it resolves as the literal tag `latest` and fails when
 the repo has no such tag.
+
+`blood pkg add` registers the framework in `package.blood`. Blood has no
+per-file package import such as `import { Hono } from "hono"` or a Go-style
+import block. The package name becomes its namespace, so service code calls
+`hemorva.CorsApp`, `hemorva.server_config()`, and `http.serve(...)` directly.
+Direct uses of `http.*` also need `http` declared as a direct dependency.
 
 Copy the grants `pkg add` prints into your `package.blood`. Your app
 also names `http.*` directly in its own code, so declare `http` as a
@@ -32,11 +38,11 @@ direct dependency too. The working shape is:
 ```blood
 Package {
     name: "shop"
-    version: "0.1.0"
+    version: "0.1.1"
     entry: "shop.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "hemorva", source: .Git { url: "https://github.com/Hemorva-HQ/hemorva.git", tag: "v0.1.0" }, caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
+        Dep { name: "hemorva", source: .Git { url: "https://github.com/Hemorva-HQ/hemorva.git", tag: "v0.1.1" }, caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
     ]
     grants: [
         Grant { via: ["hemorva", "http", "schedule"], source: .Blood, caps: [.Clock] }

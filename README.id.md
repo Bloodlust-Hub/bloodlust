@@ -7,7 +7,7 @@ Framework HTTP minimalist untuk Blood. Endpoint ditulis sebagai service
 blok `provide`. Server dijalankan dengan `http.serve` dari package `http`
 upstream.
 
-Status: `0.1.0`. Blood yang dipin: `0.0.28` (`toolchain` di
+Status: `0.1.1`. Blood yang dipin: `0.0.28` (`toolchain` di
 `workspace.blood`). Crypto dan TLS di Blood masih unaudited pre-alpha;
 jangan pakai untuk produksi.
 
@@ -20,12 +20,19 @@ basis aplikasimu.
 ```sh
 blood new my-api --name my_api
 cd my-api
-blood pkg add github:Hemorva-HQ/hemorva@v0.1.0
+blood pkg add github:Hemorva-HQ/hemorva@v0.1.1
 ```
 
 Pakai tag rilis yang persis. Di Blood `0.0.28`, `@latest` bukan alias
 yang bergerak: ia dicari sebagai tag literal `latest` dan gagal kalau
 repo tidak punya tag itu.
+
+`blood pkg add` mendaftarkan framework di `package.blood`. Blood tidak
+punya import package per file seperti `import { Hono } from "hono"` atau
+blok import ala Go. Nama package menjadi namespace-nya, jadi kode langsung
+memakai `hemorva.CorsApp`, `hemorva.server_config()`, dan `http.serve(...)`.
+Penggunaan `http.*` langsung juga perlu `http` dideklarasikan sebagai
+direct dependency.
 
 Salin grants yang dicetak `pkg add` ke `package.blood`-mu. Aplikasi
 juga menyebut `http.*` langsung di kodenya sendiri, jadi deklarasikan
@@ -34,11 +41,11 @@ juga menyebut `http.*` langsung di kodenya sendiri, jadi deklarasikan
 ```blood
 Package {
     name: "shop"
-    version: "0.1.0"
+    version: "0.1.1"
     entry: "shop.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "hemorva", source: .Git { url: "https://github.com/Hemorva-HQ/hemorva.git", tag: "v0.1.0" }, caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
+        Dep { name: "hemorva", source: .Git { url: "https://github.com/Hemorva-HQ/hemorva.git", tag: "v0.1.1" }, caps: [.Clock, .Db, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }
     ]
     grants: [
         Grant { via: ["hemorva", "http", "schedule"], source: .Blood, caps: [.Clock] }

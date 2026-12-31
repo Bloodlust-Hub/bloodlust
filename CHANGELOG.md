@@ -6,6 +6,18 @@ dokumen arsitektur).
 
 ## [Unreleased]
 
+## [0.1.1] - Dokumentasi dan rilis patch
+
+- Menjelaskan cara kerja package Blood: `blood pkg add` mendaftarkan
+  package di `package.blood`, lalu nama package menjadi namespace yang
+  dipakai langsung di kode, misalnya `hemorva.CorsApp`. Tidak ada import
+  package per file.
+- Memperbaiki contoh konsumsi publik agar memakai tag `v0.1.1` pada
+  README, website, skill, dan daftar awesome-hemorva.
+- Tidak ada perubahan API publik atau perilaku runtime dari `0.1.0`.
+
+Pasangan teruji: Hemorva `0.1.1` <-> Blood `0.0.28`.
+
 ## [0.1.0] - Rilis pertama terpakai
 
 - Fondasi HTTP selesai: komposisi `provide`, derived service, layer,

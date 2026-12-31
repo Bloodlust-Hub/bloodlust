@@ -7,7 +7,7 @@ Framework HTTP minimalist untuk Blood. Endpoint ditulis sebagai service
 blok `provide`. Server dijalankan dengan `http.serve` dari package `http`
 upstream.
 
-Status: `0.0.1` (fondasi). Blood yang dipin: `0.0.28` (`toolchain` di
+Status: `0.1.0`. Blood yang dipin: `0.0.28` (`toolchain` di
 `workspace.blood`). Crypto dan TLS di Blood masih unaudited pre-alpha;
 jangan pakai untuk produksi.
 

@@ -68,6 +68,47 @@ test "server config rejects an invalid port" {
     }
 }
 
+test "server config defaults PORT to 4004 when unset" {
+    provide { TestEnvNoPort } {
+        let cfg = hemorva.server_config()?
+        assert cfg.port == 4004u16
+        assert cfg.db_path == "data.db"
+    }
+}
+
+test "server config uses PORT from the environment" {
+    provide { TestEnvPort5000 } {
+        let cfg = hemorva.server_config()?
+        assert cfg.port == 5000u16
+    }
+}
+
+layer TestEnvNoPort: std.sys.Env {
+    fn var(name: str) -> std.Option<str> {
+        if name == "DB_PATH" { .Some("data.db") } else { .None }
+    }
+    fn var_bytes(name: str) -> std.Option<std.bytes.Bytes> {
+        if name == "DB_PATH" { .Some(std.bytes.Bytes.from_vec(std.bytes.of_str("data.db"))) } else { .None }
+    }
+    fn vars_bytes() -> Vec<std.sys.EnvEntryBytes> { [] }
+    fn arg(_i: u64) -> std.Option<str> { .None }
+    fn arg_bytes(_i: u64) -> std.Option<std.bytes.Bytes> { .None }
+    fn hostname() -> str fails { std.sys.IoError } { "test" }
+}
+
+layer TestEnvPort5000: std.sys.Env {
+    fn var(name: str) -> std.Option<str> {
+        if name == "PORT" { .Some("5000") } else { .None }
+    }
+    fn var_bytes(name: str) -> std.Option<std.bytes.Bytes> {
+        if name == "PORT" { .Some(std.bytes.Bytes.from_vec(std.bytes.of_str("5000"))) } else { .None }
+    }
+    fn vars_bytes() -> Vec<std.sys.EnvEntryBytes> { [] }
+    fn arg(_i: u64) -> std.Option<str> { .None }
+    fn arg_bytes(_i: u64) -> std.Option<std.bytes.Bytes> { .None }
+    fn hostname() -> str fails { std.sys.IoError } { "test" }
+}
+
 layer TestEnvBadPort: std.sys.Env {
     fn var(name: str) -> std.Option<str> {
         if name == "PORT" { .Some("not-a-port") } else { .None }

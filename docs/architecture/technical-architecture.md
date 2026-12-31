@@ -2569,6 +2569,27 @@ Tasks:
 
 Exit criteria: round-trip auth ter-test; token kosong/palsu `401`.
 
+### 0.0.4 --- Konsolidasi fondasi
+
+Tasks:
+
+-   Bekukan pola komposisi inti yang sudah Verified (service derive +
+    layer + `provide` + `DocsApp`) di catatan internal; buktikan dua
+    kemampuan kecil yang menopangnya: `With<T>` (status/header dari
+    return value) dan query params (`@http.query_params`, nilai hilang
+    dibedakan dari kosong).
+-   Pindahkan hello-world dari package inti ke `examples/hello-world`;
+    package inti kembali menjadi fasad tipis. Setiap contoh mendapat
+    `.env.example` tanpa secret asli dan `README.md` cara jalan.
+-   Selaraskan katalog template Bab 38.4 dan peta repo Bab 39 dengan
+    isi nyata repo (org `Hemorva-HQ`, repo `hemorva`/`website`,
+    domain rencana `hemorva.com`).
+-   Formalkan logo B (Split Vessel) sebagai aset repo.
+
+Exit criteria: contoh hello-world jalan dari foldernya sendiri;
+`blood check/test/lint` hijau di workspace; tidak ada nama lama yang
+tersisa di kode contoh.
+
 Catatan: nomor patch di dalam `0.0.x` boleh bertambah untuk
 perbaikan eksperimen sebelum `0.1.0` dibekukan.
 
@@ -3017,7 +3038,9 @@ Urutan berikutnya (keputusan terkunci 2026-12-31):
 
 1.  Selaraskan dokumen ini dengan struktur dan milestone baru
     (Bab 5, 29, 37 revisi ini) -- **selesai pada rilis dokumen ini**.
-2.  Scaffold `bloodlust/` sebagai workspace satu package
+2.  ~~Scaffold `bloodlust/` sebagai workspace satu package~~
+    **Selesai** -- workspace kini hidup di folder `hemorva/` dengan
+    toolchain terpin `0.0.28`.
     (Tahap A pada 5.2) dan pin toolchain di manifest.
 3.  Pindahkan `examples/rest-api` -> `examples/rest-api` dan
     `examples/authentication` -> `examples/authentication` tanpa menulis ulang
@@ -3032,11 +3055,15 @@ Urutan berikutnya (keputusan terkunci 2026-12-31):
     hello-world sebelum memperluas package opsional apa pun.
 7.  Terapkan peta repo Bab 39: `bloodlust` publik sejak
     `0.0.1`; `website` (Cloudflare Pages) menyusul pada
-    kerangka yang sama; `skills` + `awesome-bloodlust` lahir
+    kerangka yang sama; `skills` + `awesome-hemorva` lahir
     di `0.1.0`.
-8.  Bangun `bloodlust create` (Bab 38) setelah template
+8.  Bangun `hemorva create` (Bab 38) setelah template
     `examples/hello-world` stabil -- scaffold tidak memblokir
     `0.1.0` bila template-nya sudah jalan sebagai contoh biasa.
+
+9.  Konsolidasi `0.0.4`: bekukan pola inti (secara internal), pindahkan
+    hello-world ke `examples/hello-world`, dan formalkan logo B sebagai
+    aset repo sebelum pekerjaan middleware `0.1.0` dimulai.
 
 # 37. Versioning & Compatibility Policy
 

@@ -34,7 +34,8 @@ pub service Notes {
     fn health() -> str
 
     @http.get(path: "/notes")
-    fn list() -> Vec<Note> fails { ApiErr }
+    @http.query_params(q)
+    fn list(q: Option<str>) -> Vec<Note> fails { ApiErr }
 
     @http.post(path: "/notes", status: 201)
     @http.body(draft)
@@ -48,8 +49,12 @@ layer Notes.Memory: Notes {
         "ok"
     }
 
-    fn list() -> Vec<Note> fails { ApiErr } {
-        std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
+    fn list(q: Option<str>) -> Vec<Note> fails { ApiErr } {
+        let all = std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
+        match q {
+            .Some(needle) => all.filter { n => n.text.contains(needle) },
+            .None => all,
+        }
     }
 
     fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr } {

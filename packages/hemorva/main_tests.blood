@@ -10,6 +10,9 @@ test "note round trip via Loopback" {
         let api = Notes.Http.Client { base: "http://local" }
         let made = api.create(NoteDraft { text: "milk" })?
         assert made.body.text == "milk"
-        assert api.list()?.len() == 1u64
+        assert api.list(.None)?.len() == 1u64
+        assert api.list(.Some("milk"))?.len() == 1u64
+        assert api.list(.Some("tea"))?.len() == 0u64
+        assert api.list(.Some(""))?.len() == 1u64
     }
 }

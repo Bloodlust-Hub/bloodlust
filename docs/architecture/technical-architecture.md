@@ -32,7 +32,7 @@ package Blood yang benar-benar tersedia. Jangan menganggap contoh
 tersebut sebagai API Blood yang sudah valid.
 
 **Revisi 0.4.0-draft (2026-12-31)** mengunci peta repo multi-repo
-(Bab 39): `bloodlust` publik sejak `0.0.1`, `website` di
+(Bab 39): `hemorva` publik sejak `0.0.1`, `website` di
 Cloudflare Pages, `skills` + `awesome-bloodlust` di `0.1.0`,
 `bloodlust-cli` sesudah `0.1.0`. Revisi 0.3.0-draft menambahkan Bab 38 (scaffold/`init`
 `bloodlust create`, ala `bun create elysia`, di atas `blood new` yang
@@ -3189,15 +3189,16 @@ setelah `blood pkg lock`.
 
 ## 38.4 Katalog template
 
-Template adalah folder contoh yang hidup di repo `bloodlust`
+Template adalah folder contoh yang hidup di repo framework
 (hasil Bab 5.2 Tahap A). Scaffold menyalinnya, bukan menemukannya
-kembali:
+kembali. Saat ini `examples/` berisi tiga folder:
+`hello-world`, `rest-api`, dan `authentication`.
 
 | Template | Sumber | Isi minimum | Status |
 |---|---|---|---|
 | `hello-world` (default) | `examples/hello-world` | Service derive + `provide` + `DocsApp`, tanpa DB/auth | Wajib `0.1.0` |
-| `rest-api` (`--db sqlite`) | `examples/rest-api` (dari `examples/rest-api`) | CRUD produk di SQLite, DDL idempotent | Wajib `0.1.0` |
-| `auth` | `examples/authentication` (dari `examples/authentication`) | Register/login/me, Argon2id + JWT, secret via env | Wajib `0.1.0` |
+| `rest-api` (`--db sqlite`) | `examples/rest-api` | CRUD produk di SQLite, migrasi versioned `sql.migrate` | Wajib `0.1.0` |
+| `auth` | `examples/authentication` | Register/login/me, Argon2id + JWT, secret via env | Wajib `0.1.0` |
 | `worker` / `realtime` / gabungan | contoh lanjutan (Bab 29 `0.4.x`) | Sesuai milestone fiturnya | Proposal |
 
 ## 38.5 Struktur proyek hasil scaffold
@@ -3269,14 +3270,14 @@ upstream (`http`, `sql*`, `jwt`, `crypto`) sesuai template-nya.
 Bab ini mengunci repo apa saja yang diperlukan, kapan lahirnya,
 dan visibilitasnya. Ia melengkapi Bab 5 (layout di dalam repo
 `bloodlust`) dan Bab 38 (scaffold) -- bab ini mengatur hubungan
-antar-repo di organisasi `Bloodlust-Hub`.
+antar-repo di organisasi `Hemorva-HQ`.
 
 ## 39.1 Keputusan terkunci (2026-12-31)
 
--   Nama repo scaffold: **`bloodlust-cli`** (bukan `scaffold`).
+-   Nama repo scaffold: **`hemorva-cli`** (bukan `scaffold`).
 -   Hosting website: **Cloudflare Pages** (static export Astro +
     Fumadocs).
--   Visibilitas: **`bloodlust` publik sejak `0.0.1`** agar orang
+-   Visibilitas: **`hemorva` publik sejak `0.0.1`** agar orang
     bisa mencoba; repo turunan mengikuti milestone di bawah.
 -   Semua repo pada akhirnya publik. Tidak ada repo privat
     permanen; yang privat hanyalah yang belum lahir.
@@ -3285,11 +3286,11 @@ antar-repo di organisasi `Bloodlust-Hub`.
 
 | Repo | Isi | Lahir pada | Visibilitas |
 |---|---|---|---|
-| `bloodlust` | Framework: workspace Blood, package `bloodlust`, `examples/` | `0.0.1` | Publik sejak `0.0.1` |
+| `hemorva` | Framework: workspace Blood, package `hemorva`, `examples/` | `0.0.1` | Publik sejak `0.0.1` |
 | `website` | Situs landing + docs (Astro + Fumadocs, tema ala blood-lang.org) | Kerangka `0.0.1`, penuh `0.1.0` | Publik |
-| `skills` | Skill coding-agent `bloodlust` (`SKILL.md`, references, examples) | `0.1.0` | Publik |
-| `awesome-bloodlust` | Daftar kurasi: framework, docs, package upstream, template, showcase | `0.1.0` (germ: daftar awal) | Publik |
-| `bloodlust-cli` | Alat `bloodlust create` (Bab 38) | Sesudah `0.1.0` | Publik |
+| `skills` | Skill coding-agent `hemorva` (`SKILL.md`, references, examples) | `0.1.0` | Publik |
+| `awesome-hemorva` | Daftar kurasi: framework, docs, package upstream, template, showcase | `0.1.0` (germ: daftar awal) | Publik |
+| `hemorva-cli` | Alat `hemorva create` (Bab 38) | Sesudah `0.1.0` | Publik |
 
 Aturan anti-repo-kosong: repo hanya dibuat bila ia lahir membawa
 isi yang terverifikasi. `skills` tanpa API beku, `awesome` tanpa
@@ -3301,7 +3302,7 @@ kosong yang dilarang dibuat lebih awal.
 Folder `website/` lokal sudah berisi proyek Astro bawaan
 (Astro 7.x, Bun). Langkah yang dikunci:
 
-1.  Pindahkan ke repo `Bloodlust-Hub/website` (publik).
+1.  Pindahkan ke repo `Hemorva-HQ/website` (publik).
 2.  Di folder website, jalankan `npx @fumadocs/cli@latest agent`
     dan ikuti panduan yang dicetaknya. Template resmi yang dipilih:
     Framework Astro + konten Fumadocs MDX. Jangan menulis kode
@@ -3319,10 +3320,10 @@ changelog. Konten penuh mengikuti Bab 31 dan tiba di `0.1.0`.
 ## 39.4 Urutan kelahiran (ringkas)
 
 ``` text
-0.0.1  bloodlust (publik) + website kerangka (Cloudflare Pages)
-0.1.0  website penuh + skills + awesome-bloodlust (germ)
+0.0.1  hemorva (publik) + website kerangka (Cloudflare Pages)
+0.1.0  website penuh + skills + awesome-hemorva (seed)
        -> semua publik, tag versi selaras v0.1.0
-0.1.x+ bloodlust-cli (setelah template examples/ stabil)
+0.1.x+ hemorva-cli (setelah template examples/ stabil)
 ```
 
 Hubungan antar-repo selalu lewat tautan dan `blood pkg add`

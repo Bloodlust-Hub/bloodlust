@@ -38,7 +38,7 @@ pub service Notes {
 
     @http.post(path: "/notes", status: 201)
     @http.body(draft)
-    fn create(draft: NoteDraft) -> Note fails { ApiErr }
+    fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr }
 }
 
 layer Notes.Memory: Notes {
@@ -52,15 +52,16 @@ layer Notes.Memory: Notes {
         std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
     }
 
-    fn create(draft: NoteDraft) -> Note fails { ApiErr } {
+    fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr } {
         if draft.text.is_empty() {
             fail ApiErr.Validation
         }
-        std.sync.Shared.with_mutex(notes, { mut ns =>
+        let made = std.sync.Shared.with_mutex(notes, { mut ns =>
             let made = Note { id: ns.len().to_i64() + 1, text: draft.text.clone() }
             ns.push(made.clone())
             made
         })
+        http.With.created(made.clone()).with_header("X-Note-Id", "${made.id}")
     }
 }
 

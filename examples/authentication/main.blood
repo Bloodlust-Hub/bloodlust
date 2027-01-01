@@ -92,7 +92,7 @@ priv fn verify_password(password: str, stored: str) -> bool needs { crypto.Crypt
         return false
     }
     let pw: Vec<u8> = std.bytes.of_str(password)
-    let cand_r = try { crypto.argon2.hash(pw, salt, argon_params(), 32u64)? } catch { crypto.Error.InvalidParams => return false, crypto.Error.InvalidOutputLength => return false, crypto.Error.InputTooLong => return false, crypto.Error.Unsupported => return false, crypto.Error.Backend => return false, crypto.Error.AuthFailed => return false, crypto.Error.InvalidKeyLength => return false, crypto.Error.InvalidNonceLength => return false, crypto.Error.InvalidSignatureLength => return false }
+    let cand_r = try { crypto.argon2.hash(pw, salt, argon_params(), 32u64)? } catch { crypto.Error.InvalidParams => return false, crypto.Error.InvalidOutputLength => return false, crypto.Error.InputTooLong => return false, crypto.Error.Unsupported => return false, crypto.Error.Backend => return false, crypto.Error.AuthFailed => return false, crypto.Error.InvalidKeyLength => return false, crypto.Error.InvalidNonceLength => return false, crypto.Error.InvalidSignatureLength => return false, crypto.Error.InvalidKey => return false }
     std.crypto.ct_eq(cand_r, got)
 }
 
@@ -135,7 +135,7 @@ priv fn verify_token(token: str) -> i64 needs { crypto.Crypto, std.sys.Env, std.
         allowed_algorithms: jwt.AlgorithmSet.only(.HS256),
         now,
         issuer: .Some("hemorva"),
-        audience: .Some("hemorva"),
+        audience: jwt.Validation.AudiencePolicy.Contains("hemorva"),
         require_exp: true,
     }
     let verified_r = try { jwt.verify_claims(token, vk_r, validation)? } catch { _ => fail ApiErr.Unauthorized }

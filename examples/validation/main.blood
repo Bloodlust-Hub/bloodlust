@@ -1,0 +1,112 @@
+namespace validation
+
+@derive(std.Json, Eq, Show)
+pub struct Product {
+    pub id: i64,
+    pub name: str,
+    pub price: i64,
+    pub stock: i64,
+}
+
+@derive(std.Json)
+pub struct ProductDraft {
+    pub name: str,
+    pub price: i64,
+    pub stock: i64,
+}
+
+@derive(Copy)
+pub enum ApiErr {
+    NotFound,
+    Validation,
+    Internal,
+}
+
+impl http.Status for ApiErr {
+    fn status(e: Self) -> u16 {
+        match e {
+            ApiErr.NotFound => 404u16,
+            ApiErr.Validation => 422u16,
+            ApiErr.Internal => 500u16,
+        }
+    }
+}
+
+// Manual validation has one shape here and in the other examples:
+// check cheap invariants at the top of the handler, fail with
+// ApiErr.Validation, and only then touch state.
+priv fn check_product(draft: ProductDraft) -> Result<(), ApiErr> {
+    if draft.name.is_empty() {
+        return .Err(ApiErr.Validation)
+    }
+    if draft.price < 0i64 {
+        return .Err(ApiErr.Validation)
+    }
+    if draft.stock < 0i64 {
+        return .Err(ApiErr.Validation)
+    }
+    .Ok(())
+}
+
+@derive(http.Api)
+pub service Products {
+    @http.get(path: "/health", public: true)
+    fn health() -> str
+
+    @http.get(path: "/api/products")
+    fn list() -> Vec<Product>
+
+    @http.post(path: "/api/products", status: 201)
+    @http.body(draft)
+    fn create(draft: ProductDraft) -> Product fails { ApiErr }
+}
+
+layer Products.Live: Products {
+    let products: std.sync.Shared<std.sync.Mutex<Vec<Product>>> = std.sync.Shared.new_mutex<Vec<Product>>([])
+
+    fn health() -> str { "ok" }
+
+    fn list() -> Vec<Product> {
+        std.sync.Shared.with_mutex(products, { ns => ns.clone() })
+    }
+
+    fn create(draft: ProductDraft) -> Product fails { ApiErr } {
+        match check_product(draft) {
+            .Ok(()) => (),
+            .Err(e) => fail e,
+        }
+        let made = std.sync.Shared.with_mutex(products, { mut ns =>
+            let made = Product { id: ns.len().to_i64() + 1, name: draft.name.clone(), price: draft.price, stock: draft.stock }
+            ns.push(made.clone())
+            made
+        })
+        made
+    }
+}
+
+priv fn scalar_html() -> str {
+    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Hemorva Validation</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
+}
+
+layer DocsApp: http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+        b.add(http.Method.Get, "/openapi.json", 100u32)?
+        b.add(http.Method.Get, "/docs", 101u32)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        match req.route_id() {
+            100u32 => http.Response.text(200u16, Products.Http.contract().openapi()).with_content_type("application/json"),
+            101u32 => http.Response.text(200u16, scalar_html()).with_content_type("text/html; charset=utf-8"),
+            _ => http.App.handle(mut req),
+        }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Products.Live, Products.Http.App, DocsApp } {
+        std.sys.Stdio.eprintln("listening on http://127.0.0.1:4004/docs")
+        http.serve(4004u16)?
+    }
+}

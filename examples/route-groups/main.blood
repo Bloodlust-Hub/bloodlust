@@ -1,0 +1,105 @@
+namespace route_groups
+
+@derive(std.Json, Eq, Show)
+pub struct Note {
+    pub id: i64,
+    pub text: str,
+}
+
+@derive(std.Json)
+pub struct NoteDraft {
+    pub text: str,
+}
+
+@derive(Copy)
+pub enum ApiErr {
+    NotFound,
+    Validation,
+    Internal,
+}
+
+impl http.Status for ApiErr {
+    fn status(e: Self) -> u16 {
+        match e {
+            ApiErr.NotFound => 404u16,
+            ApiErr.Validation => 422u16,
+            ApiErr.Internal => 500u16,
+        }
+    }
+}
+
+// The prefix is applied by the derive. Routes below live at /api/v1/notes.
+@derive(http.Api)
+@http.Api(prefix: "/api/v1")
+pub service Notes {
+    @http.get(path: "/health", public: true)
+    fn health() -> str
+
+    @http.get(path: "/notes")
+    fn list() -> Vec<Note>
+
+    @http.post(path: "/notes", status: 201)
+    @http.body(draft)
+    fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr }
+
+    @http.get(path: "/notes/{id}")
+    fn get(id: i64) -> Note fails { ApiErr }
+}
+layer Notes.Memory: Notes {
+    let notes: std.sync.Shared<std.sync.Mutex<Vec<Note>>> = std.sync.Shared.new_mutex<Vec<Note>>([])
+
+    fn health() -> str { "ok" }
+
+    fn list() -> Vec<Note> {
+        std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
+    }
+
+    fn create(draft: NoteDraft) -> http.With<Note> fails { ApiErr } {
+        if draft.text.is_empty() {
+            fail ApiErr.Validation
+        }
+        let made = std.sync.Shared.with_mutex(notes, { mut ns =>
+            let made = Note { id: ns.len().to_i64() + 1, text: draft.text.clone() }
+            ns.push(made.clone())
+            made
+        })
+        http.With.created(made.clone()).with_header("X-Note-Id", "${made.id}")
+    }
+
+    fn get(id: i64) -> Note fails { ApiErr } {
+        let all = std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
+        for n in all {
+            if n.id == id {
+                return n.clone()
+            }
+        }
+        fail ApiErr.NotFound
+    }
+
+}
+priv fn scalar_html() -> str {
+    "<!doctype html><html><head><meta charset=\"utf-8\"/><title>Hemorva Route Groups</title></head><body><script id=\"api-reference\" data-url=\"/openapi.json\"></script><script src=\"https://cdn.jsdelivr.net/npm/@scalar/api-reference\"></script></body></html>"
+}
+
+layer DocsApp: http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+        b.add(http.Method.Get, "/openapi.json", 100u32)?
+        b.add(http.Method.Get, "/docs", 101u32)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        match req.route_id() {
+            100u32 => http.Response.text(200u16, Notes.Http.contract().openapi()).with_content_type("application/json"),
+            101u32 => http.Response.text(200u16, scalar_html()).with_content_type("text/html; charset=utf-8"),
+            _ => http.App.handle(mut req),
+        }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Notes.Memory, Notes.Http.App, DocsApp } {
+        std.sys.Stdio.eprintln("listening on http://127.0.0.1:4004/docs")
+        http.serve(4004u16)?
+    }
+}

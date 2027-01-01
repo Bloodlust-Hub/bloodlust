@@ -1,0 +1,24 @@
+namespace validation
+
+test "valid product is created" {
+    provide { Products.Live, Products.Http.App, http.Call.Loopback } {
+        let api = Products.Http.Client { base: "http://local" }
+        let made = api.create(ProductDraft { name: "kopi", price: 15000, stock: 10 })?
+        assert made.name == "kopi"
+        assert api.list()?.len() == 1u64
+    }
+}
+
+test "invalid product fails validation before state changes" {
+    provide { Products.Live, Products.Http.App, http.Exchange.FromApp } {
+        let srv: http.TestServer = http.TestServer.new()?
+        let empty_name = srv.call(http.TestReq.post("/api/products").json(ProductDraft { name: "", price: 100, stock: 1 }))
+        assert empty_name.status == 422u16
+        let negative_price = srv.call(http.TestReq.post("/api/products").json(ProductDraft { name: "kopi", price: -1, stock: 1 }))
+        assert negative_price.status == 422u16
+        let negative_stock = srv.call(http.TestReq.post("/api/products").json(ProductDraft { name: "kopi", price: 100, stock: -1 }))
+        assert negative_stock.status == 422u16
+        let list = srv.call(http.TestReq.get("/api/products"))
+        assert list.status == 200u16
+    }
+}

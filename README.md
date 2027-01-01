@@ -5,7 +5,7 @@ Hemorva is a minimalist HTTP framework for Blood. Endpoints are declared as
 happens in `provide` blocks. The server runs through `http.serve` from the
 upstream `http` package.
 
-Status: `0.1.1`. Pinned Blood version: `0.0.28` (`toolchain`
+Status: `0.2.0`. Pinned Blood version: `0.0.29` (`toolchain`
 in `workspace.blood`). Blood's crypto and TLS are still unaudited
 pre-alpha; do not use them in production.
 
@@ -21,7 +21,7 @@ cd my-api
 blood pkg add github:Hemorva-HQ/hemorva@v0.1.1
 ```
 
-Pin the exact release tag. On Blood `0.0.28`, `@latest` is not a
+Pin the exact release tag. On Blood `0.0.29`, `@latest` is not a
 moving alias: it resolves as the literal tag `latest` and fails when
 the repo has no such tag.
 

@@ -1,7 +1,7 @@
 namespace hemorva
 
 pub fn version() -> str {
-    "0.1.2"
+    "0.2.0"
 }
 
 pub layer CorsApp(move config: http.CorsConfig): http.App needs { http.App } {

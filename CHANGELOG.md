@@ -6,6 +6,16 @@ dokumen arsitektur).
 
 ## [Unreleased]
 
+## [0.2.0] - Blood 0.0.29 dan developer experience
+
+- Toolchain terpin ke Blood `0.0.29`. Lockfile diperbarui ke tag `v0.0.29` upstream.
+- Contoh authentication disesuaikan dengan `crypto.Error.InvalidKey` dan `jwt.Validation.AudiencePolicy.Contains` dari Blood `0.0.29`.
+- Contoh baru `route-groups` membuktikan prefix service `@http.Api(prefix: "/api/v1")` pada Blood `0.0.29`.
+- Contoh baru `validation` menunjukkan pola validasi manual terstruktur dengan `422` sebelum state berubah.
+- OpenAPI dari derive masih summary-level untuk request dan response schema, sesuai output aktual Blood `0.0.29`.
+
+Pasangan teruji: Hemorva `0.2.0` <-> Blood `0.0.29`.
+
 ## [0.1.2] - Default port 4004
 
 - `hemorva.server_config()` sekarang memakai `4004` saat `PORT` tidak disetel, bukan `8080`.

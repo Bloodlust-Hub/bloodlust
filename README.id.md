@@ -7,7 +7,7 @@ Framework HTTP minimalist untuk Blood. Endpoint ditulis sebagai service
 blok `provide`. Server dijalankan dengan `http.serve` dari package `http`
 upstream.
 
-Status: `0.1.1`. Blood yang dipin: `0.0.28` (`toolchain` di
+Status: `0.2.0`. Blood yang dipin: `0.0.29` (`toolchain` di
 `workspace.blood`). Crypto dan TLS di Blood masih unaudited pre-alpha;
 jangan pakai untuk produksi.
 
@@ -23,7 +23,7 @@ cd my-api
 blood pkg add github:Hemorva-HQ/hemorva@v0.1.1
 ```
 
-Pakai tag rilis yang persis. Di Blood `0.0.28`, `@latest` bukan alias
+Pakai tag rilis yang persis. Di Blood `0.0.29`, `@latest` bukan alias
 yang bergerak: ia dicari sebagai tag literal `latest` dan gagal kalau
 repo tidak punya tag itu.
 
